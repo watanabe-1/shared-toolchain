@@ -155,6 +155,8 @@ git diff -- aqua.yaml aqua-checksums.json
 
 AppトークンはこのPublicリポジトリだけに発行し、管理設定は読み取りのみです。PR承認は別の主体である `github-actions[bot]` が行います。Renovate App自身にブランチ保護のbypassを付けません。保護設定が不足している場合は、実行前検査が失敗してRenovateを起動しません。
 
+書き込み主体を限定するRulesetとGitHubの非同期auto-mergeが干渉する場合にも対応するため、自動承認成功後は別ジョブが既存のRenovate AppでマージAPIを実行します。承認したSHA・Bot・PR・全必須CI・コミットステータスを再確認し、SHAを固定してsquash mergeします。管理者による強制マージは使わず、GitHubが既存のレビュー・CI・最新化条件を引き続き検査します。
+
 ### 公開後に必要な設定
 
 セットアップ手順と変更する権限の詳細は [docs/github-actions-setup.md](docs/github-actions-setup.md) に記載しています。

@@ -10,7 +10,7 @@
 4. 固定digestのRenovateコンテナが `.github/renovate.json` を読み、更新PRを作ります。APIコミットによりGitHub署名を利用します。
 5. 専用 `autofix.ci` workflowがチェックサムを再生成し、autofix.ci Appが差分を同じPRへ反映します。Toolchain CIは整合性を検査し、更新コミットで再実行します。autofix.ciのセキュリティ要件により、修正workflowの名前は `autofix.ci` に固定します。
 6. 全Toolchain CIが成功した最新headについて、既定ブランチの承認処理が変更内容を検証します。ツール・registry・aqua本体・Actions・Renovate実行コンテナ・公式aqua presetのpatch/minorを自動承認します。ActionのSHAとバージョンは公式GitHubタグ、コンテナdigestとバージョンはGHCRで照合します。
-7. Renovateが設定したGitHubのauto-mergeが、必須チェック・承認・最新ブランチなどの条件を満たしたPRをマージします。major、digestだけの変更、実行コマンド・権限・取得元などの変更は人が確認します。
+7. 自動承認成功後の別ジョブが、既存のRenovate Appで同じSHAへの承認・全必須CI・コミットステータスを再確認し、SHA指定のマージAPIを実行します。GitHubの非同期auto-mergeと書き込み主体制限の干渉を避けつつ、既存のCI・レビュー・最新化条件はGitHub側でも強制します。major、digestだけの変更、実行コマンド・権限・取得元などの変更は人が確認します。
 
 GitHubホスト版Renovate Appを同じPublicリポジトリで同時に動かす必要はありません。既に有効なら対象から外し、同じ `renovate/` ブランチを複数の実行環境で管理しないでください。利用側のRenovate Appはそのまま独立して使えます。
 

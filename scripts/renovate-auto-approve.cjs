@@ -145,6 +145,8 @@ module.exports = async ({ github, context, core, fetch: fetcher = globalThis.fet
   }
   // Bind approval to the exact commit that passed CI; never approve newer code.
   await github.rest.pulls.createReview({ ...request, pull_number, commit_id: pr.head.sha, event: 'APPROVE' });
+  core.setOutput?.('pull_number', String(pull_number));
+  core.setOutput?.('head_sha', pr.head.sha);
 };
 module.exports.eligible = eligible;
 module.exports.nonMajorVersion = nonMajorVersion;
