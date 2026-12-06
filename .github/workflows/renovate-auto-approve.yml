@@ -29,7 +29,7 @@ jobs:
         with:
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
-      - name: Approve verified tool updates
+      - name: Approve verified dependency updates
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           RENOVATE_BOT_LOGIN: ${{ vars.RENOVATE_BOT_LOGIN }}

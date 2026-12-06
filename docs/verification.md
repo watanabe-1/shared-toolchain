@@ -120,3 +120,9 @@
 - 設定PRの実行で、autofix.ci Actionにはworkflow名 `autofix.ci` が必要なことを確認しました。チェックサム修正を専用workflowへ分離し、Toolchainはコミット済みチェックサムの整合性検査に専念するよう修正しました。
 - [設定PR #1](https://github.com/watanabe-1/shared-toolchain/pull/1) は全5必須CIとautofix workflow成功後、所有者のPR限定レビュー例外でsquash mergeしました。マージ後のコミットもGitHubで署名有効です。
 - 新しいレビューRuleset下でもAppの実行前検査が成功しました。Renovateが内部ステータスを投稿する処理を使うため、Commit statusesはread-onlyからwriteへ戻しました。必須CIの発行元固定は維持し、ChecksとAdministrationはread-onlyのままです。self-hosted処理がエラーを成功扱いしないよう、`exitCodeForErrors` も有効にしました。
+
+## Actions等のpatch/minor自動化（2026-12-07）
+
+- ユーザーの指定により、参考元と同じpatch/minor自動化をActions・Renovate実行コンテナ・公式aqua presetにも適用しました。Renovateの更新ポリシーと自動承認スクリプトの両方を変更しています。
+- 自動承認はバージョン置換だけに限定し、Action SHAは元と更新先の公式タグのコミット、コンテナdigestは元と更新先のGHCR manifestで検証します。設定・権限・取得元・実行コマンドの変更、major、ダウングレード、digestだけの変更は拒否します。
+- 14件の安全性テストで、Action/preset/コンテナのpatch/minor受け入れ、不正なSHA/digest・取得元差し替え・権限変更の拒否、承認コミットの固定を確認しました。

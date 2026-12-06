@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const approve = require('../scripts/renovate-auto-approve.cjs');
-const { eligible, nonMajorVersion, versionOnlyChange } = approve;
+const { eligible, nonMajorVersion, versionOnlyChange, automationChanges, verifyAutomationChanges } = approve;
 const { validateProtection, requiredChecks } = require('../scripts/renovate-preflight.cjs');
 const preflight = require('../scripts/renovate-preflight.cjs');
 
@@ -162,7 +162,7 @@ test('ref writers are the owner and two approved Apps; tag control remains owner
   assert.equal(tags.target, 'tag');
 });
 
-async function exercise({ files, changedPr, after = 'v2.66.2\n' } = {}) {
+async function exercise({ files, changedPr, after = 'v2.66.2\n', contents = {}, commits = {} } = {}) {
   const reviews = [];
   let reads = 0;
   const pr = pullRequest();
@@ -174,7 +174,15 @@ async function exercise({ files, changedPr, after = 'v2.66.2\n' } = {}) {
         async createReview(review) { reviews.push(review); },
       },
       repos: {
-        async getContent({ ref }) { return { data: { type: 'file', encoding: 'base64', content: Buffer.from(ref === pr.base.sha ? 'v2.66.1\n' : after).toString('base64') } }; },
+        async getContent({ ref, path }) {
+          const content = contents[path]?.[ref === pr.base.sha ? 'before' : 'after'] ?? (ref === pr.base.sha ? 'v2.66.1\n' : after);
+          return { data: { type: 'file', encoding: 'base64', content: Buffer.from(content).toString('base64') } };
+        },
+        async getCommit({ owner, repo, ref }) {
+          const digest = commits[`${owner}/${repo}@${ref}`];
+          if (!digest) throw new Error('Unexpected upstream tag');
+          return { data: { sha: digest } };
+        },
       },
     },
     async paginate(method) { return method === this.rest.pulls.list ? [pr] : files ?? [{ filename: '.aqua-version', status: 'modified' }]; },
@@ -195,7 +203,7 @@ test('approval is bound to the commit whose CI passed', async () => {
   assert.equal(reviews.length, 1);
   assert.equal(reviews[0].commit_id, sha);
 });
-test('workflow/config/script edits, renames and checksum-only changes never receive approval', async () => {
+test('unrelated workflow/config/script edits, renames and checksum-only changes never receive approval', async () => {
   for (const filename of ['.github/workflows/toolchain.yml', '.github/renovate.json', 'scripts/renovate-auto-approve.cjs', 'aqua-checksums.json']) {
     assert.deepEqual(await exercise({ files: [{ filename, status: 'modified' }] }), []);
   }
@@ -207,4 +215,64 @@ test('head/base changes and labels removed during validation block approval', as
     { base: { ...pullRequest().base, sha: 'd'.repeat(40) } }]) {
     assert.deepEqual(await exercise({ changedPr: { ...pullRequest(), ...change } }), []);
   }
+});
+
+const oldDigest = '1'.repeat(40), newDigest = '2'.repeat(40);
+const oldAction = `      - uses: aquaproj/aqua-installer@${oldDigest} # v4.0.4\n`;
+const newAction = `      - uses: aquaproj/aqua-installer@${newDigest} # v4.1.2\n`;
+
+test('Actions and the official preset allow only patch/minor version replacements', () => {
+  const workflow = '.github/workflows/toolchain.yml';
+  assert.equal(versionOnlyChange(workflow, oldAction, newAction), true);
+  for (const after of [newAction.replace('v4.1.2', 'v5.0.0'), newAction.replace('v4.1.2', 'v4.0.3'),
+    newAction.replace('aquaproj/aqua-installer', 'attacker/installer'), newAction + '      - run: malicious-command\n',
+    newAction.replace('v4.1.2', 'v4.0.4'), newAction.replace(newDigest, 'v4.1.2')]) {
+    assert.equal(versionOnlyChange(workflow, oldAction, after), false);
+  }
+  const before = '    "github>aquaproj/aqua-renovate-config#2.13.0",\n';
+  assert.equal(versionOnlyChange('.github/renovate.json', before, before.replace('2.13.0', '2.15.0')), true);
+  assert.equal(versionOnlyChange('.github/renovate.json', before, before.replace('2.13.0', '3.0.0')), false);
+  assert.equal(versionOnlyChange('.github/renovate.json', before, before.replace('aquaproj/', 'attacker/')), false);
+  assert.equal(versionOnlyChange(workflow, 'permissions: {}\n' + oldAction, 'permissions: write-all\n' + newAction), false);
+});
+
+test('Action SHA pins are verified against upstream tags before approval', async () => {
+  const calls = [];
+  const github = { rest: { repos: { async getCommit({ ref }) {
+    calls.push(ref);
+    return { data: { sha: ref === 'v4.0.4' ? oldDigest : newDigest } };
+  } } } };
+  const changes = automationChanges('.github/workflows/toolchain.yml', oldAction, newAction);
+  await verifyAutomationChanges([...changes, ...changes], github);
+  assert.deepEqual(calls, ['v4.0.4', 'v4.1.2']);
+  await assert.rejects(verifyAutomationChanges([{ ...changes[0], afterDigest: '3'.repeat(40) }], github), /does not match/);
+});
+
+test('Renovate container updates retain the registry/repository and require matching version digests', async () => {
+  const beforeDigest = `sha256:${'a'.repeat(64)}`, afterDigest = `sha256:${'b'.repeat(64)}`;
+  const before = `          renovate-image: ghcr.io/renovatebot/renovate:44.264.1@${beforeDigest}\n`;
+  const after = `          renovate-image: ghcr.io/renovatebot/renovate:44.265.0@${afterDigest}\n`;
+  const file = '.github/workflows/renovate.yml';
+  assert.equal(versionOnlyChange(file, before, after), true);
+  for (const invalid of [after.replace('44.265.0', '45.0.0'), after.replace('ghcr.io', 'attacker.example'),
+    after.replace('44.265.0', '44.264.1')]) assert.equal(versionOnlyChange(file, before, invalid), false);
+  const fetcher = async url => url.includes('/token?')
+    ? { ok: true, async json() { return { token: 'public-registry-test-token' }; } }
+    : { ok: true, headers: { get() { return url.endsWith('/44.264.1') ? beforeDigest : afterDigest; } } };
+  const changes = automationChanges(file, before, after);
+  await verifyAutomationChanges(changes, {}, fetcher);
+  await assert.rejects(verifyAutomationChanges([{ ...changes[0], afterDigest: `sha256:${'c'.repeat(64)}` }], {}, fetcher), /does not match/);
+  await assert.rejects(verifyAutomationChanges(changes, {}, async () => ({ ok: false })), /authenticate/);
+});
+
+test('a verified Action patch/minor update receives approval on the successful CI commit', async () => {
+  const file = '.github/workflows/toolchain.yml';
+  const reviews = await exercise({ files: [{ filename: file, status: 'modified' }],
+    contents: { [file]: { before: oldAction, after: newAction } },
+    commits: { 'aquaproj/aqua-installer@v4.0.4': oldDigest, 'aquaproj/aqua-installer@v4.1.2': newDigest } });
+  assert.equal(reviews.length, 1);
+  assert.equal(reviews[0].commit_id, sha);
+  await assert.rejects(exercise({ files: [{ filename: file, status: 'modified' }],
+    contents: { [file]: { before: oldAction, after: newAction } },
+    commits: { 'aquaproj/aqua-installer@v4.0.4': oldDigest, 'aquaproj/aqua-installer@v4.1.2': '3'.repeat(40) } }), /does not match/);
 });

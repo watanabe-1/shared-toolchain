@@ -27,7 +27,7 @@ Publicなので閲覧・clone・fork・PRの提案はできます。それによ
 
 承認1件をclassic保護だけで要求すると、自分のPRに自分で承認できないため、所有者1人では通常の変更をマージできません。そのため承認要件を独立したRulesetに分け、所有者本人のPRマージにだけ例外を設けています。
 
-この例外で必須CI、PR経由、force push禁止を回避することはできません。Renovateとautofix.ciにはレビュー例外を付与していません。ツールのpatch/minorだけが、別主体のGitHub Actionsによる安全性検査と承認を経て自動マージできます。major・workflow・権限設定は所有者が確認します。
+この例外で必須CI、PR経由、force push禁止を回避することはできません。Renovateとautofix.ciにはレビュー例外を付与していません。ツール・registry・aqua本体に加え、Actions・Renovate実行コンテナ・公式aqua presetのpatch/minorも、別主体のGitHub Actionsによる安全性検査と承認を経て自動マージできます。Action SHAとコンテナdigestは公式のバージョンとの一致を検証します。major、バージョンを変えないdigest変更、workflowの実行内容・権限・取得元の変更は所有者が確認します。
 
 通常の変更はmainから作業ブランチを作り、署名付きコミットをpushしてPRを作成し、全CI成功後に所有者がsquash mergeします。mainへ直接pushしません。
 

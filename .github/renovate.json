@@ -33,8 +33,6 @@
   "packageRules": [
     {
       "description": "Automerge patch/minor PRs only after required checks pass.",
-      "matchManagers": ["custom.regex"],
-      "matchFileNames": ["aqua.yaml", ".aqua-version"],
       "matchUpdateTypes": ["patch", "minor"],
       "automerge": true,
       "automergeType": "pr",
@@ -51,11 +49,9 @@
       "automerge": false
     },
     {
-      "description": "Review Actions and the privileged Renovate runtime manually.",
+      "description": "Group automation updates while preserving patch/minor automerge.",
       "matchFileNames": [".github/**"],
-      "groupName": "automation dependencies",
-      "automerge": false,
-      "labels": []
+      "groupName": "automation dependencies"
     }
   ]
 }
