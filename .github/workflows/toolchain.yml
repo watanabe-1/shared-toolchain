@@ -26,7 +26,7 @@ jobs:
       - name: Read aqua version
         id: aqua
         run: echo "version=$(cat .aqua-version)" >> "$GITHUB_OUTPUT"
-      - uses: aquaproj/aqua-installer@11dd79b4e498d471a9385aa9fb7f62bb5f52a73c # v4.0.4
+      - uses: aquaproj/aqua-installer@b8be739961814ee66b9e0d505f4d5de0d2eff047 # v4.1.2
         with:
           aqua_version: ${{ steps.aqua.outputs.version }}
           enable_aqua_install: "false"
@@ -48,7 +48,7 @@ jobs:
       - name: Read aqua version
         id: aqua
         run: echo "version=$(cat .aqua-version)" >> "$GITHUB_OUTPUT"
-      - uses: aquaproj/aqua-installer@11dd79b4e498d471a9385aa9fb7f62bb5f52a73c # v4.0.4
+      - uses: aquaproj/aqua-installer@b8be739961814ee66b9e0d505f4d5de0d2eff047 # v4.1.2
         with:
           aqua_version: ${{ steps.aqua.outputs.version }}
           enable_aqua_install: "false"
@@ -79,7 +79,7 @@ jobs:
       - name: Read aqua version
         id: aqua
         run: echo "version=$(cat .aqua-version)" >> "$GITHUB_OUTPUT"
-      - uses: aquaproj/aqua-installer@11dd79b4e498d471a9385aa9fb7f62bb5f52a73c # v4.0.4
+      - uses: aquaproj/aqua-installer@b8be739961814ee66b9e0d505f4d5de0d2eff047 # v4.1.2
         with:
           aqua_version: ${{ steps.aqua.outputs.version }}
           enable_aqua_install: "false"
