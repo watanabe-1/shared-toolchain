@@ -105,5 +105,6 @@
 - Environment `renovate` を作成し、deployment branch policyをmainだけに限定しました。`RENOVATE_ENABLED=false` と参考元の `RENOVATE_BOT_LOGIN` を設定しました。
 - 実際のPublic URLで一時リポジトリからSubmodule追加、再帰clone、gitlinkの固定、`aqua install -c toolchain/aqua.yaml`、固定Node.jsの実行に成功しました。公開前のローカルURLだけでの検証制限は解消しました。
 - ブランチ保護APIの `required_status_checks` は `checks` と `contexts` の同時指定を拒否するため、発行元を固定できる `checks` だけを送る形式へ修正し、テストにも追加しました。
+- 個人所有リポジトリ向けに、Organization専用の `bypass_pull_request_allowances` は送らず、bypass未設定のまま保護を適用する形式にしました。
 - 現在のGitHub CLIのOAuth認証では、GitHub Appのインストール一覧を管理するAPIは403となります。保存済みSecretsの値も取得できないため、App接続とEnvironment secretsの登録はユーザーにGitHub画面での操作を依頼しています。秘密鍵はチャットやリポジトリに要求していません。
 - App接続前のため、自動更新の有効化、Appトークン発行、実際の更新PR・チェックサム修正コミット・自動承認・マージは引き続き未検証です。
