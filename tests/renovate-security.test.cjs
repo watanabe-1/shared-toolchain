@@ -121,6 +121,7 @@ test('preflight reads repository protections with the documented GitHub API and 
     await assert.rejects(preflight({ github, context: { repo: {} } }), /must match/);
     const template = require('../.github/branch-protection.json');
     assert.deepEqual(template.required_status_checks.checks.map(check => check.context), requiredChecks);
+    assert.equal('contexts' in template.required_status_checks, false, 'GitHub API accepts either checks or contexts, never both');
     assert.ok(template.required_status_checks.checks.every(check => check.app_id === 15368));
   } finally {
     if (previousLogin === undefined) delete process.env.RENOVATE_BOT_LOGIN; else process.env.RENOVATE_BOT_LOGIN = previousLogin;

@@ -103,5 +103,7 @@
 - [初回Toolchain CI](https://github.com/watanabe-1/shared-toolchain/actions/runs/47674605731) は全5ジョブ成功です。チェックサム整合性、Linux/macOS/Windowsでの9ツールのインストールとバージョン表示、Automation safetyのテスト、Linux上のactionlint/ghalint/zizmor通常モードを確認しました。これにより初期記録にあるLinux/macOSとzizmorオンライン検査の未検証範囲は解消しました。
 - リポジトリのAllow auto-merge、squash merge、マージ済みブランチの削除、Actionsの既定read-only権限とPR承認許可を設定しました。
 - Environment `renovate` を作成し、deployment branch policyをmainだけに限定しました。`RENOVATE_ENABLED=false` と参考元の `RENOVATE_BOT_LOGIN` を設定しました。
+- 実際のPublic URLで一時リポジトリからSubmodule追加、再帰clone、gitlinkの固定、`aqua install -c toolchain/aqua.yaml`、固定Node.jsの実行に成功しました。公開前のローカルURLだけでの検証制限は解消しました。
+- ブランチ保護APIの `required_status_checks` は `checks` と `contexts` の同時指定を拒否するため、発行元を固定できる `checks` だけを送る形式へ修正し、テストにも追加しました。
 - 現在のGitHub CLIのOAuth認証では、GitHub Appのインストール一覧を管理するAPIは403となります。保存済みSecretsの値も取得できないため、App接続とEnvironment secretsの登録はユーザーにGitHub画面での操作を依頼しています。秘密鍵はチャットやリポジトリに要求していません。
 - App接続前のため、自動更新の有効化、Appトークン発行、実際の更新PR・チェックサム修正コミット・自動承認・マージは引き続き未検証です。

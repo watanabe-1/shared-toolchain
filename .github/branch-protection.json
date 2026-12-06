@@ -1,7 +1,6 @@
 {
   "required_status_checks": {
     "strict": true,
-    "contexts": [],
     "checks": [
       { "context": "Checksum consistency", "app_id": 15368 },
       { "context": "Install (ubuntu-latest)", "app_id": 15368 },
