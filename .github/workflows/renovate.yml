@@ -43,7 +43,7 @@ jobs:
           repositories: ${{ github.event.repository.name }}
           permission-administration: read
           permission-checks: read
-          permission-statuses: read
+          permission-statuses: write
           permission-contents: write
           permission-pull-requests: write
           permission-issues: write

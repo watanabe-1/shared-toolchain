@@ -7,5 +7,6 @@
   "platformCommit": "enabled",
   "allowScripts": false,
   "allowedCommands": [],
-  "persistRepoData": false
+  "persistRepoData": false,
+  "exitCodeForErrors": true
 }

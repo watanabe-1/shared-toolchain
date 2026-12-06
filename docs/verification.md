@@ -118,3 +118,5 @@
 - 10件の安全性テストに、レビューRulesetを外した場合の起動拒否、本人のレビュー例外でCIが省略されないこと、ブランチ・タグの許可主体の検査を含めました。
 - ユーザーの追加承認を受け、非公開の脆弱性報告を有効化しました。secret scanningとpush protectionは有効のまま維持し、外部forkのActions実行は全外部コントリビューターについて所有者承認を要求する設定へ強化しました。
 - 設定PRの実行で、autofix.ci Actionにはworkflow名 `autofix.ci` が必要なことを確認しました。チェックサム修正を専用workflowへ分離し、Toolchainはコミット済みチェックサムの整合性検査に専念するよう修正しました。
+- [設定PR #1](https://github.com/watanabe-1/shared-toolchain/pull/1) は全5必須CIとautofix workflow成功後、所有者のPR限定レビュー例外でsquash mergeしました。マージ後のコミットもGitHubで署名有効です。
+- 新しいレビューRuleset下でもAppの実行前検査が成功しました。Renovateが内部ステータスを投稿する処理を使うため、Commit statusesはread-onlyからwriteへ戻しました。必須CIの発行元固定は維持し、ChecksとAdministrationはread-onlyのままです。self-hosted処理がエラーを成功扱いしないよう、`exitCodeForErrors` も有効にしました。
