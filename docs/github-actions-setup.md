@@ -50,16 +50,18 @@ autofix.ci AppをこのPublicリポジトリで有効にしてください。チ
 
 mainにclassic branch protectionを設定します。API適用用の完全なテンプレートは [.github/branch-protection.json](../.github/branch-protection.json) です。**PUTは既存ルールを置き換えるため、既存設定がある場合は先に取得・比較してから適用します。**
 
+先に [レビューRuleset](../.github/review-ruleset.json) を有効にし、その後にclassic保護を反映してください。classic側の承認数0は所有者1人での運用を可能にするためのもので、レビューRulesetと必ず併用します。[ブランチ書き込み制限](../.github/branch-writers-ruleset.json) と [タグ制限](../.github/tag-ruleset.json) も適用します。
+
 - `Checksum consistency`、`Install (ubuntu-latest)`、`Install (macos-latest)`、`Install (windows-latest)`、`Automation safety` を必須チェックにする。
 - すべての必須チェックの発行元をGitHub Actions（App ID `15368`）へ固定する。
-- PR承認1件以上、古い承認の取り消し、最後のpush者以外からの承認を要求する。
+- mainへの承認要件は [review-ruleset.json](../.github/review-ruleset.json) に分離し、承認1件以上、古い承認の取り消し、最後のpush者以外からの承認を要求する。所有者本人だけにPR経由のレビュー例外を付与する。
 - ブランチの最新化と会話の解決を必須にする。
 - 管理者にも適用し、レビューbypass、force push、ブランチ削除を許可しない。
 - linear historyを必須にし、squash mergeを有効にする。
 
 ActionsのWorkflow permissionsは既定read-onlyとし、`Allow GitHub Actions to create and approve pull requests` を許可します。write権限は承認workflowの `pull-requests: write` に限定しています。Organization側で禁止されている場合は、Organization管理者の設定が必要です。
 
-リポジトリのAllow auto-mergeを有効にします。AppはPR作成主体なので、自分のPRを自分で承認させず、`github-actions[bot]` が検証後に承認します。2件以上の承認やCODEOWNERSを追加で要求した場合は、人の承認も必要になります。保護ルールのbypassで回避しないでください。
+リポジトリのAllow auto-mergeを有効にします。AppはPR作成主体なので、自分のPRを自分で承認させず、`github-actions[bot]` が検証後に承認します。AppにレビューやCIのbypassを付与しません。所有者のPRはレビュー専用Rulesetだけを免除し、classic保護の必須CIとPR経由は維持します。詳細は [アクセス制御](access-control.md) を参照してください。
 
 保護ルールのテンプレートには署名必須を含めていません。RenovateのAPIコミットは署名を利用しますが、署名必須を追加する場合は、autofix.ciの修正コミットを含め全経路の署名をGitHub上で確認してから設定してください。
 
@@ -80,7 +82,7 @@ ActionsのWorkflow permissionsは既定read-onlyとし、`Allow GitHub Actions t
 
 `workflow_run` は権限が強いイベントのため、zizmorにはその箇所だけ理由付きで例外を指定しています。承認側は既定ブランチの確定したコミットだけをcheckoutし、PR由来のartifact・スクリプトを実行せず、対象PRのファイルをGitHub APIでデータとして確認します。
 
-初回の [Toolchain CI](https://github.com/watanabe-1/shared-toolchain/actions/runs/47674605731) は全5ジョブが成功し、Linux/macOS/Windowsでのインストールと、オンラインのworkflow静的検査を確認しました。実際のAppトークン発行・PR・自動承認・マージはGitHub App接続と有効化後に確認が必要です。現在の実行前検査はclassic branch protectionを対象にしており、Rulesetだけの構成は未対応です。
+初回の [Toolchain CI](https://github.com/watanabe-1/shared-toolchain/actions/runs/47674605731) は全5ジョブが成功し、Linux/macOS/Windowsでのインストールと、オンラインのworkflow静的検査を確認しました。実行前検査はclassic保護とレビューRulesetの組み合わせに対応しています。RulesetだけでCIも保護する構成は未対応です。
 
 ## 公式資料
 

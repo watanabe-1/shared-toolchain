@@ -161,11 +161,11 @@ AppトークンはこのPublicリポジトリだけに発行し、管理設定�
 
 1. Publicリポジトリを作成または選定し、mainへ初回pushします。`RENOVATE_ENABLED` 未設定では更新・自動承認は起動しません。まず `Toolchain` のCI成功を確認します。
 2. 自分で管理するRenovate用GitHub AppをこのPublicリポジトリへインストールし、Environment `renovate` にAppのClient IDと秘密鍵を登録します。GitHubホスト版Renovate AppはPublic側で併用しません。[autofix.ci App](https://autofix.ci) も有効にします。
-3. mainのclassic branch protectionを [.github/branch-protection.json](.github/branch-protection.json) に沿って設定します。5つのCIをGitHub Actions発行元に限定して必須化し、承認・最新ブランチ・管理者への適用・force push禁止等を有効にします。
+3. [レビューRuleset](.github/review-ruleset.json) を先に有効にしてから、mainのclassic branch protectionを [.github/branch-protection.json](.github/branch-protection.json) に沿って設定します。[アクセス制御](docs/access-control.md) のブランチ・タグの書き込み制限も適用します。5つのCIをGitHub Actions発行元に限定して必須化し、最新ブランチ・管理者への適用・force push禁止等を有効にします。
 4. Actionsの既定トークンをread-onlyとし、ActionsによるPR承認を許可します。Allow auto-mergeとsquash mergeを有効にします。
 5. Repository variable `RENOVATE_BOT_LOGIN` をAppのBot名に設定し、最後に `RENOVATE_ENABLED=true` を設定します。Renovateを手動実行し、PR・チェックサム修正・CI・承認・マージを確認します。
 
-classic branch protection以外のRulesetだけで保護している場合、現在の実行前検査は通りません。保護を弱めず、検査側をRuleset対応にするかclassic ruleを併設してください。**保護設定を済ませる前に自動更新を有効にしないでください。**
+所有者1人で運用できるよう、PRとCIを必須にするclassic保護に、独立したレビューRulesetを組み合わせています。人の書き込みは所有者だけ、ブランチへの自動書き込みはRenovateとautofix.ciだけに制限し、タグ管理も所有者限定です。詳しくは [アクセス制御](docs/access-control.md) を参照してください。**保護設定を済ませる前に自動更新を有効にしないでください。**
 
 ## 利用側RenovateでSubmoduleを更新する
 
@@ -199,3 +199,5 @@ Submodule配下の `.github/workflows` は利用側のworkflowとして実行さ
 - [aqua公式Renovate preset](https://github.com/aquaproj/aqua-renovate-config/tree/2.13.0)
 - [Renovate git-submodules manager](https://docs.renovatebot.com/modules/manager/git-submodules/)
 - [Renovate設定の検証](https://docs.renovatebot.com/config-validation/)
+
+脆弱性の非公開報告については [SECURITY.md](SECURITY.md) を参照してください。

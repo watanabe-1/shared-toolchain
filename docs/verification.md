@@ -108,3 +108,12 @@
 - 個人所有リポジトリ向けに、Organization専用の `bypass_pull_request_allowances` は送らず、bypass未設定のまま保護を適用する形式にしました。
 - 現在のGitHub CLIのOAuth認証では、GitHub Appのインストール一覧を管理するAPIは403となります。保存済みSecretsの値も取得できないため、App接続とEnvironment secretsの登録はユーザーにGitHub画面での操作を依頼しています。秘密鍵はチャットやリポジトリに要求していません。
 - App接続前のため、自動更新の有効化、Appトークン発行、実際の更新PR・チェックサム修正コミット・自動承認・マージは引き続き未検証です。
+
+## 所有者限定ルールとApp接続の確認（2026-12-07）
+
+- Environment secrets登録後の [Renovate実行](https://github.com/watanabe-1/shared-toolchain/actions/runs/47675900307) で、Appトークン発行・Bot名照合・main保護の検査・依存抽出が成功しました。Renovateによる更新ブランチのAPIコミットはGitHub上で署名有効です。
+- 初回Renovateは更新ブランチ作成後に `repository-changed` として終了し、PR作成まで到達していません。設定PR取り込み後に再実行して確認します。ルール移行中は `RENOVATE_ENABLED=false` としています。
+- 共同編集者は所有者だけ、保留招待とDeploy keyは0件でした。本人（User ID固定）と承認済み2 Appに全ブランチの書き込みを限定し、タグは本人だけに限定するRulesetを実際に有効化しました。
+- mainの承認要件を独立したRulesetへ移し、本人だけにPR経由のレビュー例外を付与しました。classic側でPR・全5 CI・最新ブランチ・管理者への適用・force pushと削除の禁止を引き続き強制します。本人のPRでもCIを省略できません。
+- 10件の安全性テストに、レビューRulesetを外した場合の起動拒否、本人のレビュー例外でCIが省略されないこと、ブランチ・タグの許可主体の検査を含めました。
+- ユーザーの追加承認を受け、非公開の脆弱性報告を有効化しました。secret scanningとpush protectionは有効のまま維持し、外部forkのActions実行は全外部コントリビューターについて所有者承認を要求する設定へ強化しました。
