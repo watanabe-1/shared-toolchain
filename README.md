@@ -127,13 +127,13 @@ bun --version
 
 ## Public側のRenovateとチェックサム更新
 
-`.github/renovate.json` は、参考リポジトリの更新方針を基に、公式 `aquaproj/aqua-renovate-config#2.13.0` を直接継承しています。Public側では `.github/workflows/renovate.yml` がGitHub App認証でself-hosted Renovateを毎日02:00 UTC（11:00 JST）、mainの対象ファイル更新時、手動実行時に起動し、更新PRを作成します。プロジェクト固有のGitHub CLI拡張更新・Bun依存関係・公開処理は含めません。
+`.github/renovate.json` は、参考リポジトリの更新方針を基に、公式 `aquaproj/aqua-renovate-config` をバージョン固定で直接継承しています。Public側では `.github/workflows/renovate.yml` がGitHub App認証でself-hosted Renovateを毎日02:00 UTC（11:00 JST）、mainの対象ファイル更新時、手動実行時に起動し、更新PRを作成します。プロジェクト固有のGitHub CLI拡張更新・Bun依存関係・公開処理は含めません。
 
 | 更新 | 方針 |
 | --- | --- |
-| ツール・registry・aqua本体のpatch / minor | リリース後7日待機し、非major更新をグループ化。全CI成功後に対象コミットへ自動承認し、GitHubの保護条件を満たして自動マージ |
+| ツール・registry・aqua本体・Actions・Renovate実行コンテナ・公式presetのpatch / minor | リリース後7日待機し、非major更新をグループ化。全CI成功後に対象コミットへ自動承認し、GitHubの保護条件を満たして自動マージ |
 | major | リリース後7日待機し、個別PRで人がレビュー・マージ |
-| Actions・Renovate実行コンテナ・公式preset | バージョン・digest更新とも人がレビュー・マージ |
+| バージョンが変わらないSHA / digest更新、pin追加 | 人がレビュー・マージ |
 
 ベースブランチより遅れたPRをrebaseし、PR作成は最大5件/時です。実行基盤の更新はツール更新と別のグループに分けます。全ActionをコミットSHA、Renovate実行コンテナを完全バージョンとSHA-256 digestで固定しています。self-hosted設定は `.github/renovate-global.json` に分離し、対象を実行中のリポジトリ1つに限定します。GitHub APIによる署名付きコミットを有効にしています。
 
@@ -151,7 +151,7 @@ git diff -- aqua.yaml aqua-checksums.json
 
 ### 自動承認と権限の境界
 
-`renovate-auto-approve.yml` は `Toolchain` の成功後に、既定ブランチ上の承認スクリプトを実行します。PR内のスクリプト・artifactは読み込みません。設定したBotの同一リポジトリPR、`renovate/` ブランチ、`renovate-automerge` ラベル、最新headとCIの一致を確認します。変更先は `aqua.yaml` / `.aqua-version` / `aqua-checksums.json` だけに限定し、パッケージ追加・削除・取得元変更・設定変更・major更新・ダウングレードは自動承認しません。承認をCI成功コミットに紐付け、承認直前にもPRを再確認します。
+`renovate-auto-approve.yml` は `Toolchain` の成功後に、既定ブランチ上の承認スクリプトを実行します。PR内のスクリプト・artifactは読み込みません。設定したBotの同一リポジトリPR、`renovate/` ブランチ、`renovate-automerge` ラベル、最新headとCIの一致を確認します。aqua設定に加え、workflow内の既存ActionとRenovate実行コンテナ、`.github/renovate.json` の公式aqua presetのpatch/minor更新を許可します。ActionのSHAは公式タグのコミット、コンテナのdigestはGHCR上のバージョンと照合します。パッケージ追加・削除・取得元変更・権限や実行コマンドの変更・major更新・ダウングレード・digestだけの変更は自動承認しません。承認をCI成功コミットに紐付け、承認直前にもPRを再確認します。
 
 AppトークンはこのPublicリポジトリだけに発行し、管理設定は読み取りのみです。PR承認は別の主体である `github-actions[bot]` が行います。Renovate App自身にブランチ保護のbypassを付けません。保護設定が不足している場合は、実行前検査が失敗してRenovateを起動しません。
 
