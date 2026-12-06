@@ -1,0 +1,176 @@
+const assert = require('node:assert/strict');
+const { test } = require('node:test');
+const approve = require('../scripts/renovate-auto-approve.cjs');
+const { eligible, nonMajorVersion, versionOnlyChange } = approve;
+const { validateProtection, requiredChecks } = require('../scripts/renovate-preflight.cjs');
+const preflight = require('../scripts/renovate-preflight.cjs');
+
+const repository = 'example/shared-toolchain';
+const bot = 'example-renovate[bot]';
+const sha = 'a'.repeat(40);
+function pullRequest() {
+  return {
+    number: 7, state: 'open', draft: false, merged: false,
+    user: { login: bot, type: 'Bot' },
+    head: { ref: 'renovate/all-minor-patch', sha, repo: { full_name: repository } },
+    base: { ref: 'main', sha: 'b'.repeat(40), repo: { full_name: repository } },
+    labels: [{ name: 'renovate-automerge' }],
+  };
+}
+function workflowRun() {
+  return { path: '.github/workflows/toolchain.yml', event: 'pull_request', conclusion: 'success', head_sha: sha,
+    head_branch: 'renovate/all-minor-patch', head_repository: { full_name: repository } };
+}
+
+test('only the configured same-repository bot and successful current CI qualify', () => {
+  assert.equal(eligible(pullRequest(), workflowRun(), repository, 'main', bot), true);
+  const cases = [
+    pr => { pr.user.login = 'attacker[bot]'; },
+    pr => { pr.user.type = 'User'; },
+    pr => { pr.head.repo.full_name = 'attacker/fork'; },
+    pr => { pr.base.repo.full_name = 'another/repo'; },
+    pr => { pr.base.ref = 'release'; },
+    pr => { pr.head.ref = 'feature/version-update'; },
+    pr => { pr.head.sha = 'c'.repeat(40); },
+    pr => { pr.labels = []; },
+    pr => { pr.draft = true; },
+    pr => { pr.state = 'closed'; },
+  ];
+  for (const mutate of cases) {
+    const pr = pullRequest(); mutate(pr);
+    assert.equal(eligible(pr, workflowRun(), repository, 'main', bot), false);
+  }
+  for (const change of [{ conclusion: 'failure' }, { event: 'push' }, { path: '.github/workflows/fake.yml' },
+    { head_repository: { full_name: 'attacker/fork' } }]) {
+    assert.equal(eligible(pullRequest(), { ...workflowRun(), ...change }, repository, 'main', bot), false);
+  }
+  assert.equal(eligible(pullRequest(), workflowRun(), repository, 'main', ''), false);
+});
+
+test('version comparison refuses major updates, downgrades, prereleases and changed prefixes', () => {
+  for (const [before, after] of [['v2.66.1', 'v2.67.0'], ['bun-v1.4.5', 'bun-v1.4.6'], ['rust-v0.172.0', 'rust-v0.173.0']]) {
+    assert.equal(nonMajorVersion(before, after), true);
+  }
+  for (const [before, after] of [['v2.66.1', 'v3.0.0'], ['v2.66.1', 'v2.65.9'], ['v2.66.1', 'v2.66.0'],
+    ['v2.66.1', 'v2.67.0-rc.1'], ['bun-v1.4.5', 'v1.4.6']]) assert.equal(nonMajorVersion(before, after), false);
+});
+
+test('aqua edits must preserve package identities, policy, structure and comments', () => {
+  const before = 'checksum:\n  require_checksum: true\nregistries:\n  - type: standard\n    ref: v4.596.0 # renovate: depName=aquaproj/aqua-registry\npackages:\n  - name: oven-sh/bun@bun-v1.4.5\n';
+  assert.equal(versionOnlyChange('aqua.yaml', before, before.replace('v1.4.5', 'v1.4.6')), true);
+  assert.equal(versionOnlyChange('aqua.yaml', before, before.replace('v4.596.0', 'v4.597.0')), true);
+  for (const after of [before, before.replace('true', 'false'), before.replace('oven-sh/bun', 'attacker/bun'),
+    before.replace('v1.4.5', 'v2.0.0'), before + '  - name: attacker/tool@v1.0.0\n', before.replace('depName=', 'other=')]) {
+    assert.equal(Boolean(versionOnlyChange('aqua.yaml', before, after)), false);
+  }
+  assert.equal(versionOnlyChange('.aqua-version', 'v2.66.1\n', 'v2.66.2\n'), true);
+  assert.equal(versionOnlyChange('.aqua-version', 'v2.66.1\n', 'v3.0.0\n'), false);
+});
+
+function protections() {
+  return {
+    enforce_admins: { enabled: true },
+    required_status_checks: { strict: true, checks: requiredChecks.map(context => ({ context, app_id: 15368 })) },
+    required_pull_request_reviews: { required_approving_review_count: 1, dismiss_stale_reviews: true, require_last_push_approval: true },
+    required_linear_history: { enabled: true }, required_conversation_resolution: { enabled: true },
+    allow_force_pushes: { enabled: false }, allow_deletions: { enabled: false },
+  };
+}
+test('Renovate cannot start without required checks, approvals and branch protection', () => {
+  const repo = { default_branch: 'main', allow_auto_merge: true };
+  const permissions = { default_workflow_permissions: 'read', can_approve_pull_request_reviews: true };
+  assert.doesNotThrow(() => validateProtection(repo, protections(), permissions));
+  const cases = [
+    p => { p.required_status_checks.checks.pop(); },
+    p => { p.required_status_checks.checks[0].app_id = 999; },
+    p => { p.required_status_checks.strict = false; },
+    p => { p.required_pull_request_reviews.required_approving_review_count = 0; },
+    p => { p.required_pull_request_reviews.dismiss_stale_reviews = false; },
+    p => { p.required_pull_request_reviews.require_last_push_approval = false; },
+    p => { p.required_conversation_resolution.enabled = false; },
+    p => { p.required_linear_history.enabled = false; },
+    p => { p.required_pull_request_reviews.bypass_pull_request_allowances = { apps: [{ slug: 'bypass' }] }; },
+    p => { p.enforce_admins.enabled = false; },
+    p => { p.allow_force_pushes.enabled = true; },
+    p => { p.allow_deletions.enabled = true; },
+  ];
+  for (const mutate of cases) { const p = protections(); mutate(p); assert.throws(() => validateProtection(repo, p, permissions)); }
+  assert.throws(() => validateProtection({ ...repo, allow_auto_merge: false }, protections(), permissions));
+  assert.throws(() => validateProtection(repo, protections(), { ...permissions, default_workflow_permissions: 'write' }));
+});
+
+test('preflight reads repository protections with the documented GitHub API and checks App identity', async () => {
+  const previousLogin = process.env.RENOVATE_BOT_LOGIN;
+  const previousSlug = process.env.APP_SLUG;
+  process.env.RENOVATE_BOT_LOGIN = bot;
+  process.env.APP_SLUG = 'example-renovate';
+  const github = { rest: {
+    repos: {
+      async get() { return { data: { default_branch: 'main', allow_auto_merge: true } }; },
+      async getBranchProtection({ branch }) { assert.equal(branch, 'main'); return { data: protections() }; },
+    },
+    actions: {
+      async getGithubActionsDefaultWorkflowPermissionsRepository() {
+        return { data: { default_workflow_permissions: 'read', can_approve_pull_request_reviews: true } };
+      },
+    },
+  } };
+  try {
+    await preflight({ github, context: { repo: { owner: 'example', repo: 'shared-toolchain' } } });
+    process.env.APP_SLUG = 'another-app';
+    await assert.rejects(preflight({ github, context: { repo: {} } }), /must match/);
+    const template = require('../.github/branch-protection.json');
+    assert.deepEqual(template.required_status_checks.checks.map(check => check.context), requiredChecks);
+    assert.ok(template.required_status_checks.checks.every(check => check.app_id === 15368));
+  } finally {
+    if (previousLogin === undefined) delete process.env.RENOVATE_BOT_LOGIN; else process.env.RENOVATE_BOT_LOGIN = previousLogin;
+    if (previousSlug === undefined) delete process.env.APP_SLUG; else process.env.APP_SLUG = previousSlug;
+  }
+});
+
+async function exercise({ files, changedPr, after = 'v2.66.2\n' } = {}) {
+  const reviews = [];
+  let reads = 0;
+  const pr = pullRequest();
+  const github = {
+    rest: {
+      pulls: {
+        list() {}, listFiles() {},
+        async get() { reads++; return { data: reads > 1 && changedPr ? changedPr : pr }; },
+        async createReview(review) { reviews.push(review); },
+      },
+      repos: {
+        async getContent({ ref }) { return { data: { type: 'file', encoding: 'base64', content: Buffer.from(ref === pr.base.sha ? 'v2.66.1\n' : after).toString('base64') } }; },
+      },
+    },
+    async paginate(method) { return method === this.rest.pulls.list ? [pr] : files ?? [{ filename: '.aqua-version', status: 'modified' }]; },
+  };
+  const previousLogin = process.env.RENOVATE_BOT_LOGIN;
+  process.env.RENOVATE_BOT_LOGIN = bot;
+  try {
+    await approve({ github, core: { info() {} }, context: { repo: { owner: 'example', repo: 'shared-toolchain' },
+      payload: { workflow_run: workflowRun(), repository: { default_branch: 'main' } } } });
+  } finally {
+    if (previousLogin === undefined) delete process.env.RENOVATE_BOT_LOGIN;
+    else process.env.RENOVATE_BOT_LOGIN = previousLogin;
+  }
+  return reviews;
+}
+test('approval is bound to the commit whose CI passed', async () => {
+  const reviews = await exercise();
+  assert.equal(reviews.length, 1);
+  assert.equal(reviews[0].commit_id, sha);
+});
+test('workflow/config/script edits, renames and checksum-only changes never receive approval', async () => {
+  for (const filename of ['.github/workflows/toolchain.yml', '.github/renovate.json', 'scripts/renovate-auto-approve.cjs', 'aqua-checksums.json']) {
+    assert.deepEqual(await exercise({ files: [{ filename, status: 'modified' }] }), []);
+  }
+  assert.deepEqual(await exercise({ files: [{ filename: '.aqua-version', status: 'renamed' }] }), []);
+  assert.deepEqual(await exercise({ after: 'v3.0.0\n' }), []);
+});
+test('head/base changes and labels removed during validation block approval', async () => {
+  for (const change of [{ head: { ...pullRequest().head, sha: 'c'.repeat(40) } }, { labels: [] },
+    { base: { ...pullRequest().base, sha: 'd'.repeat(40) } }]) {
+    assert.deepEqual(await exercise({ changedPr: { ...pullRequest(), ...change } }), []);
+  }
+});

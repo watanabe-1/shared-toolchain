@@ -125,15 +125,15 @@ bun --version
 
 ## Public側のRenovateとチェックサム更新
 
-`.github/renovate.json` は、参考リポジトリの共通presetの更新方針を明示し、公式 `aquaproj/aqua-renovate-config#2.13.0` を直接継承しています。プロジェクト固有のGitHub CLI拡張更新・Bun依存関係・公開処理・自動承認workflowは含めません。
+`.github/renovate.json` は、参考リポジトリの更新方針を基に、公式 `aquaproj/aqua-renovate-config#2.13.0` を直接継承しています。Public側では `.github/workflows/renovate.yml` がGitHub App認証でself-hosted Renovateを毎日02:00 UTC（11:00 JST）、mainの対象ファイル更新時、手動実行時に起動し、更新PRを作成します。プロジェクト固有のGitHub CLI拡張更新・Bun依存関係・公開処理は含めません。
 
 | 更新 | 方針 |
 | --- | --- |
-| patch / minor | リリース後7日待機し、非major更新をグループ化。必須チェック通過後にPRを自動マージ |
+| ツール・registry・aqua本体のpatch / minor | リリース後7日待機し、非major更新をグループ化。全CI成功後に対象コミットへ自動承認し、GitHubの保護条件を満たして自動マージ |
 | major | リリース後7日待機し、個別PRで人がレビュー・マージ |
-| Actionのpin / digest更新 | 人がレビュー・マージ |
+| Actions・Renovate実行コンテナ・公式preset | バージョン・digest更新とも人がレビュー・マージ |
 
-ベースブランチより遅れたPRをrebaseし、PR作成は最大5件/時です。ツール・registry・aqua本体・公式presetのバージョンと、SHA固定したActionsを更新対象にします。非majorグループにはこれらが含まれることがあります。
+ベースブランチより遅れたPRをrebaseし、PR作成は最大5件/時です。実行基盤の更新はツール更新と別のグループに分けます。全ActionをコミットSHA、Renovate実行コンテナを完全バージョンとSHA-256 digestで固定しています。self-hosted設定は `.github/renovate-global.json` に分離し、対象を実行中のリポジトリ1つに限定します。GitHub APIによる署名付きコミットを有効にしています。
 
 チェックサムはRenovate presetだけでは更新されません。PRの `Toolchain` workflowが固定aquaで `aqua update-checksum -c aqua.yaml --prune` を実行し、差分をautofix.ci Appが同じPRへコミットします。更新前のコミットは整合性チェックに失敗し、修正コミットで再実行されます。Public側のCIでのみ動作し、利用側へのpushはありません。
 
@@ -147,12 +147,23 @@ git diff -- aqua.yaml aqua-checksums.json
 
 チェックサムを手書きしたり、検証を無効化したりしないでください。registry更新だけでもチェックサム再生成が必要です。aquaポリシーはstandard registry `>= 3.0.0` とその全パッケージを許可する、参考と同じ信頼範囲です。チェックサムとバージョンの差分をレビューしてください。
 
+### 自動承認と権限の境界
+
+`renovate-auto-approve.yml` は `Toolchain` の成功後に、既定ブランチ上の承認スクリプトを実行します。PR内のスクリプト・artifactは読み込みません。設定したBotの同一リポジトリPR、`renovate/` ブランチ、`renovate-automerge` ラベル、最新headとCIの一致を確認します。変更先は `aqua.yaml` / `.aqua-version` / `aqua-checksums.json` だけに限定し、パッケージ追加・削除・取得元変更・設定変更・major更新・ダウングレードは自動承認しません。承認をCI成功コミットに紐付け、承認直前にもPRを再確認します。
+
+AppトークンはこのPublicリポジトリだけに発行し、管理設定は読み取りのみです。PR承認は別の主体である `github-actions[bot]` が行います。Renovate App自身にブランチ保護のbypassを付けません。保護設定が不足している場合は、実行前検査が失敗してRenovateを起動しません。
+
 ### 公開後に必要な設定
 
-1. Publicリポジトリを作成または選定し、remoteを設定してコミットをpushします。この作業ではpush・公開設定変更を行っていません。
-2. [Renovate GitHub App](https://github.com/apps/renovate) と [autofix.ci GitHub App](https://autofix.ci) をこのPublicリポジトリで有効にし、Renovateのonboardingを完了します。シークレットの追加は不要です。autofix.ciを使わない場合はチェックサムを手動で更新してください。
-3. GitHub Actionsを有効にし、mainのルールセットで `Checksum consistency` と `Install (ubuntu-latest)` / `Install (macos-latest)` / `Install (windows-latest)` を必須チェックに指定します。最初のCI実行後にチェック名を確認してください。
-4. GitHubのAllow auto-mergeを有効にし、必要なレビュー・ブランチ保護条件を設定します。必須レビューを要求する場合は人の承認が必要です。この構成では自動承認しません。**必須チェック未設定のまま自動マージを有効にしないでください。**
+セットアップ手順と変更する権限の詳細は [docs/github-actions-setup.md](docs/github-actions-setup.md) に記載しています。
+
+1. Publicリポジトリを作成または選定し、mainへ初回pushします。`RENOVATE_ENABLED` 未設定では更新・自動承認は起動しません。まず `Toolchain` のCI成功を確認します。
+2. 自分で管理するRenovate用GitHub AppをこのPublicリポジトリへインストールし、Environment `renovate` にAppのClient IDと秘密鍵を登録します。GitHubホスト版Renovate AppはPublic側で併用しません。[autofix.ci App](https://autofix.ci) も有効にします。
+3. mainのclassic branch protectionを [.github/branch-protection.json](.github/branch-protection.json) に沿って設定します。5つのCIをGitHub Actions発行元に限定して必須化し、承認・最新ブランチ・管理者への適用・force push禁止等を有効にします。
+4. Actionsの既定トークンをread-onlyとし、ActionsによるPR承認を許可します。Allow auto-mergeとsquash mergeを有効にします。
+5. Repository variable `RENOVATE_BOT_LOGIN` をAppのBot名に設定し、最後に `RENOVATE_ENABLED=true` を設定します。Renovateを手動実行し、PR・チェックサム修正・CI・承認・マージを確認します。
+
+classic branch protection以外のRulesetだけで保護している場合、現在の実行前検査は通りません。保護を弱めず、検査側をRuleset対応にするかclassic ruleを併設してください。**保護設定を済ませる前に自動更新を有効にしないでください。**
 
 ## 利用側RenovateでSubmoduleを更新する
 

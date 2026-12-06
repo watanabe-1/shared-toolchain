@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "platform": "github",
+  "autodiscover": false,
+  "onboarding": false,
+  "requireConfig": "required",
+  "platformCommit": "enabled",
+  "allowScripts": false,
+  "allowedCommands": [],
+  "persistRepoData": false
+}

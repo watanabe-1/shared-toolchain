@@ -2,6 +2,8 @@
 
 実施日: 2026-12-07（Asia/Tokyo）。対象はこのリポジトリの初期構築です。
 
+**追記:** 初回コミット後、同日にGitHub Actionsでのself-hosted Renovate・自動承認構成を追加しました。以下の初期調査は採用元の記録として保持しています。現在の構成・有効化手順は [github-actions-setup.md](github-actions-setup.md)、追加検証は末尾を参照してください。
+
 ## 参考リポジトリ
 
 `C:\projects\ts\rpc4next` を読み取り、HEAD `3fe0998982c7b3ca441e79e89daab10f42ff9348` を確認しました。参考・利用側リポジトリは変更していません。
@@ -81,3 +83,16 @@
 - 利用側には変更していません。READMEの設定例を利用側で適用する必要があります。Public側のmajor/minor区分は利用側のコミット更新には伝わらないため、利用側の例では自動マージを無効にしています。
 - `scripts/install-aqua.sh` の公式installer SHAは意図的に固定しています。CIのaqua-installer Actionを更新したときは、このSHAの更新要否も確認してください。
 - 外部へのpush、GitHub上の設定変更、Privateへの認証情報の取得は行っていません。
+
+## GitHub Actionsによる更新・承認構成の追加検証（2026-12-07）
+
+- 参考元のself-hosted実行と自動承認を調査し、`renovate.yml`、`renovate-auto-approve.yml`、実行基盤用 `renovate-global.json` を追加しました。更新対象は実行中のPublicリポジトリだけです。
+- Botの同一性、全Toolchain CI成功と最新コミットの一致、3つのaquaファイルだけの変更、同一major内のバージョン変更だけを自動承認します。Actions・Renovateコンテナ・公式presetは手動レビューへ分離しました。
+- Appトークンの権限と発行先を縮小し、管理設定はread-only、PR承認には別主体のGitHub Actionsトークンを使用します。default-branchの信頼した承認コードだけを実行します。
+- `.github/branch-protection.json` に5つの必須チェック・GitHub Actions発行元・承認条件・管理者への適用などの具体的な設定を用意しました。実行前検査が設定不足時にRenovate起動を拒否します。Rulesetのみの構成は未対応です。
+- 全ActionをコミットSHAで固定しました。Renovateコンテナ `44.264.1` のdigestはGHCRの公開manifestから実取得しました。
+- Renovate公式validator `44.264.1` でリポジトリ設定を `--strict --no-global`、self-hosted設定を `--strict` で検証しました。WindowsでのRE2フォールバックの制限は初期検証と同じです。
+- セキュリティテスト8件はNode標準test runnerですべて成功し、Bot偽装、fork、古いCI、major・ダウングレード、設定や取得元変更、workflow・script変更、検査中のhead/base変更などの拒否を確認しました。追加依存はありません。
+- Renovate公式処理でpreset展開・コンテナdigestの抽出も確認しました。packageRulesの適用結果を確認し、ツールminor/aqua patchは自動マージ有効、major・Action minor・コンテナminor・preset minorは自動マージ無効となることを検証しました。
+- actionlint `1.7.12`、ghalint `1.6.0`、zizmor `1.33.1 --offline` を実行しました。`workflow_run` の危険性警告のみ、信頼したコードだけの実行と変更検査を理由に行単位で例外を付けています。
+- 自動更新・承認は `RENOVATE_ENABLED=true` が設定されるまで無効です。GitHubのApp資格情報・Environment・保護設定は未適用です。実際のPR作成・承認・マージはGitHubでの有効化後に検証が必要です。

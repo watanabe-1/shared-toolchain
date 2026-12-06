@@ -1,0 +1,38 @@
+name: Renovate auto approve
+
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers] -- only trusted default-branch code; no PR checkout/artifacts; exact-head and version-only validation
+    workflows: [Toolchain]
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: renovate-approve-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  approve:
+    if: >-
+      vars.RENOVATE_ENABLED == 'true' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # Only load the default-branch version of the approval code; never the PR.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Approve verified tool updates
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          RENOVATE_BOT_LOGIN: ${{ vars.RENOVATE_BOT_LOGIN }}
+        with:
+          script: |
+            await require('./scripts/renovate-auto-approve.cjs')({ github, context, core });

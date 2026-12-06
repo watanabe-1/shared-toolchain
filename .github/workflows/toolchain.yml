@@ -13,6 +13,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  automation:
+    name: Automation safety
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read aqua version
+        id: aqua
+        run: echo "version=$(cat .aqua-version)" >> "$GITHUB_OUTPUT"
+      - uses: aquaproj/aqua-installer@11dd79b4e498d471a9385aa9fb7f62bb5f52a73c # v4.0.4
+        with:
+          aqua_version: ${{ steps.aqua.outputs.version }}
+          enable_aqua_install: "false"
+      - name: Test automation permission boundaries
+        env:
+          AQUA_GITHUB_TOKEN: ${{ github.token }}
+        run: aqua exec -c aqua.yaml -- node --test tests/renovate-security.test.cjs
+
   checksums:
     name: Checksum consistency
     runs-on: ubuntu-latest

@@ -10,6 +10,7 @@
   "rebaseWhen": "behind-base-branch",
   "platformAutomerge": true,
   "prHourlyLimit": 5,
+  "dependencyDashboard": { "enabled": true },
   "customManagers": [
     {
       "customType": "regex",
@@ -19,11 +20,21 @@
       "depNameTemplate": "aquaproj/aqua",
       "datasourceTemplate": "github-releases",
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Pin and update the self-hosted Renovate container.",
+      "managerFilePatterns": ["/^\\.github/workflows/renovate\\.yml$/"],
+      "matchStrings": ["renovate-image: (?<depName>ghcr\\.io/renovatebot/renovate):(?<currentValue>\\d+\\.\\d+\\.\\d+)@(?<currentDigest>sha256:[a-f0-9]{64})"],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
     }
   ],
   "packageRules": [
     {
       "description": "Automerge patch/minor PRs only after required checks pass.",
+      "matchManagers": ["custom.regex"],
+      "matchFileNames": ["aqua.yaml", ".aqua-version"],
       "matchUpdateTypes": ["patch", "minor"],
       "automerge": true,
       "automergeType": "pr",
@@ -38,6 +49,13 @@
       "description": "Keep Action pin/digest changes subject to human review.",
       "matchUpdateTypes": ["pin", "pinDigest", "digest"],
       "automerge": false
+    },
+    {
+      "description": "Review Actions and the privileged Renovate runtime manually.",
+      "matchFileNames": [".github/**"],
+      "groupName": "automation dependencies",
+      "automerge": false,
+      "labels": []
     }
   ]
 }
