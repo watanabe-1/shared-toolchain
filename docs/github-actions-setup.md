@@ -23,13 +23,13 @@ GitHubホスト版Renovate Appを同じPublicリポジトリで同時に動か�
 | Metadata | Read | Appに必須のリポジトリ情報 |
 | Administration | Read | mainの保護、Actionsの既定権限の検査 |
 | Checks | Read | 必須チェックの参照 |
-| Commit statuses | Read | CIステータスの参照 |
+| Commit statuses | Read and write | CIステータス参照とRenovate自身の内部チェックの記録 |
 | Contents | Read and write | ブランチ・更新コミット・マージ |
 | Pull requests | Read and write | 更新PRとauto-mergeの設定 |
 | Issues | Read and write | Dependency Dashboardとラベル |
 | Workflows | Read and write | 手動レビュー対象となるActionのSHA更新 |
 
-Organization Members、Administration write、Privateリポジトリへのアクセス、保護ルールbypassは付与しません。参考元からChecks/Statusesのwrite権限などを縮小しています。
+Organization Members、Administration write、Privateリポジトリへのアクセス、保護ルールbypassは付与しません。Checksはread-onlyに縮小しています。Commit statusesのwriteはRenovate自身の内部チェックに必要なため許可しますが、mainの必須CIはGitHub Actions発行元へ固定し、Renovateが同名ステータスを投稿しても代用できないようにしています。
 
 Environment `renovate` を作成し、deployment branchesを**mainだけ**に制限します。定期処理のためEnvironmentのrequired reviewerは設定せず、変更レビューはmainのPR保護で行います。
 
