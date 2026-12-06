@@ -137,7 +137,7 @@ bun --version
 
 ベースブランチより遅れたPRをrebaseし、PR作成は最大5件/時です。実行基盤の更新はツール更新と別のグループに分けます。全ActionをコミットSHA、Renovate実行コンテナを完全バージョンとSHA-256 digestで固定しています。self-hosted設定は `.github/renovate-global.json` に分離し、対象を実行中のリポジトリ1つに限定します。GitHub APIによる署名付きコミットを有効にしています。
 
-チェックサムはRenovate presetだけでは更新されません。PRの `Toolchain` workflowが固定aquaで `aqua update-checksum -c aqua.yaml --prune` を実行し、差分をautofix.ci Appが同じPRへコミットします。更新前のコミットは整合性チェックに失敗し、修正コミットで再実行されます。Public側のCIでのみ動作し、利用側へのpushはありません。
+チェックサムはRenovate presetだけでは更新されません。PRの専用 `autofix.ci` workflowが固定aquaで `aqua update-checksum -c aqua.yaml --prune` を実行し、差分をautofix.ci Appが同じPRへコミットします。`Toolchain` workflowはコミット済みチェックサムの整合性を検査し、修正コミットで再実行されます。Public側のCIでのみ動作し、利用側へのpushはありません。
 
 手動更新時も、共通リポジトリのルートで以下を実行し、バージョンとチェックサムを同じコミットに含めます。
 

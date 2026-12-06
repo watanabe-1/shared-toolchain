@@ -8,7 +8,7 @@
 2. Environment `renovate` の資格情報から、このリポジトリだけに有効な短命Appトークンを生成します。
 3. 実行前検査がmainの保護・必須チェック・レビュー条件・Actions権限・Botの一致を確認します。不足時は停止します。
 4. 固定digestのRenovateコンテナが `.github/renovate.json` を読み、更新PRを作ります。APIコミットによりGitHub署名を利用します。
-5. Toolchain CIがチェックサムを再生成し、autofix.ci Appが差分を同じPRへ反映します。更新コミットでCIを再実行します。
+5. 専用 `autofix.ci` workflowがチェックサムを再生成し、autofix.ci Appが差分を同じPRへ反映します。Toolchain CIは整合性を検査し、更新コミットで再実行します。autofix.ciのセキュリティ要件により、修正workflowの名前は `autofix.ci` に固定します。
 6. 全Toolchain CIが成功した最新headについて、既定ブランチの承認処理が変更内容を検証します。ツール・registry・aqua本体のpatch/minorだけを自動承認します。
 7. Renovateが設定したGitHubのauto-mergeが、必須チェック・承認・最新ブランチなどの条件を満たしたPRをマージします。majorや実行基盤の更新は人が承認・マージします。
 
