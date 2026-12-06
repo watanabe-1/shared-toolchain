@@ -126,3 +126,6 @@
 - ユーザーの指定により、参考元と同じpatch/minor自動化をActions・Renovate実行コンテナ・公式aqua presetにも適用しました。Renovateの更新ポリシーと自動承認スクリプトの両方を変更しています。
 - 自動承認はバージョン置換だけに限定し、Action SHAは元と更新先の公式タグのコミット、コンテナdigestは元と更新先のGHCR manifestで検証します。設定・権限・取得元・実行コマンドの変更、major、ダウングレード、digestだけの変更は拒否します。
 - 14件の安全性テストで、Action/preset/コンテナのpatch/minor受け入れ、不正なSHA/digest・取得元差し替え・権限変更の拒否、承認コミットの固定を確認しました。
+- PR #3でRenovateの最新化・ラベル付与・Bot自身のauto-merge予約と、GitHub Actionsの最新コミットへの自動承認まで確認しました。非同期auto-mergeとwriter制限の干渉には、Rulesetを変更せず、既存の許可済みAppで保護条件を満たした同じSHAをマージAPIへ渡す別ジョブで対応します。
+- Rulesetの `exempt` への変更案 #7は自動承認レビューで未承認とされたため、ライブ設定へ適用せずクローズしました。書き込み主体の許可リスト・モード、独立したレビューRuleset、classic保護は維持しています。
+- 自動マージAPI経路を含む17件のテストで、承認済みSHA以外・別Bot・fork・承認取り消し・偽のCI発行元・CI失敗・待機中ステータスの拒否を確認しました。マージAPIには管理者overrideを付けません。

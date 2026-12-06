@@ -162,7 +162,7 @@ test('ref writers are the owner and two approved Apps; tag control remains owner
   assert.equal(tags.target, 'tag');
 });
 
-async function exercise({ files, changedPr, after = 'v2.66.2\n', contents = {}, commits = {} } = {}) {
+async function exercise({ files, changedPr, after = 'v2.66.2\n', contents = {}, commits = {}, onOutput = () => {} } = {}) {
   const reviews = [];
   let reads = 0;
   const pr = pullRequest();
@@ -190,7 +190,7 @@ async function exercise({ files, changedPr, after = 'v2.66.2\n', contents = {}, 
   const previousLogin = process.env.RENOVATE_BOT_LOGIN;
   process.env.RENOVATE_BOT_LOGIN = bot;
   try {
-    await approve({ github, core: { info() {} }, context: { repo: { owner: 'example', repo: 'shared-toolchain' },
+    await approve({ github, core: { info() {}, setOutput: onOutput }, context: { repo: { owner: 'example', repo: 'shared-toolchain' },
       payload: { workflow_run: workflowRun(), repository: { default_branch: 'main' } } } });
   } finally {
     if (previousLogin === undefined) delete process.env.RENOVATE_BOT_LOGIN;
@@ -199,9 +199,11 @@ async function exercise({ files, changedPr, after = 'v2.66.2\n', contents = {}, 
   return reviews;
 }
 test('approval is bound to the commit whose CI passed', async () => {
-  const reviews = await exercise();
+  const outputs = {};
+  const reviews = await exercise({ onOutput: (key, value) => { outputs[key] = value; } });
   assert.equal(reviews.length, 1);
   assert.equal(reviews[0].commit_id, sha);
+  assert.deepEqual(outputs, { pull_number: '7', head_sha: sha });
 });
 test('unrelated workflow/config/script edits, renames and checksum-only changes never receive approval', async () => {
   for (const filename of ['.github/workflows/toolchain.yml', '.github/renovate.json', 'scripts/renovate-auto-approve.cjs', 'aqua-checksums.json']) {
@@ -275,4 +277,57 @@ test('a verified Action patch/minor update receives approval on the successful C
   await assert.rejects(exercise({ files: [{ filename: file, status: 'modified' }],
     contents: { [file]: { before: oldAction, after: newAction } },
     commits: { 'aquaproj/aqua-installer@v4.0.4': oldDigest, 'aquaproj/aqua-installer@v4.1.2': '3'.repeat(40) } }), /does not match/);
+});
+
+async function exerciseMerge({ mutatePr = () => {}, mutateChecks = () => {}, mutateReviews = () => {}, statuses = [], env = {} } = {}) {
+  const calls = [];
+  const pr = pullRequest(); mutatePr(pr);
+  const checks = requiredChecks.map((name, id) => ({ id, name, app: { id: 15368 }, status: 'completed', conclusion: 'success' }));
+  mutateChecks(checks);
+  const reviews = [{ id: 1, user: { login: 'github-actions[bot]' }, state: 'APPROVED', commit_id: sha }];
+  mutateReviews(reviews);
+  const github = { rest: {
+    pulls: {
+      async get() { return { data: pr }; },
+      listReviews() {},
+      async merge(input) { calls.push(input); return { data: { merged: true } }; },
+    },
+    checks: { listForRef() {} },
+    repos: { async getCombinedStatusForRef() { return { data: { statuses } }; } },
+  }, async paginate(method) { return method === this.rest.pulls.listReviews ? reviews : checks; } };
+  const values = { APPROVED_PR_NUMBER: '7', APPROVED_PR_SHA: sha, RENOVATE_BOT_LOGIN: bot, APP_SLUG: 'example-renovate', ...env };
+  const previous = Object.fromEntries(Object.keys(values).map(key => [key, process.env[key]]));
+  Object.assign(process.env, values);
+  try {
+    await require('../scripts/renovate-merge.cjs')({ github, core: { info() {} },
+      context: { repo: { owner: 'example', repo: 'shared-toolchain' }, payload: { repository: { default_branch: 'main' } } } });
+  } finally {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+  }
+  return calls;
+}
+
+test('the authorized App merges only the approved SHA with no admin override', async () => {
+  assert.deepEqual(await exerciseMerge(), [{ owner: 'example', repo: 'shared-toolchain', pull_number: 7, sha, merge_method: 'squash' }]);
+});
+
+test('the merge job rejects changed PR identity and invalid upstream approval output', async () => {
+  for (const mutatePr of [pr => { pr.head.sha = 'c'.repeat(40); }, pr => { pr.user.login = 'another[bot]'; },
+    pr => { pr.head.repo.full_name = 'attacker/fork'; }, pr => { pr.labels = []; }, pr => { pr.draft = true; }]) {
+    assert.deepEqual(await exerciseMerge({ mutatePr }), []);
+  }
+  await assert.rejects(exerciseMerge({ env: { APP_SLUG: 'another-app' } }), /identity mismatch/);
+  await assert.rejects(exerciseMerge({ env: { APPROVED_PR_SHA: 'invalid' } }), /Invalid/);
+});
+
+test('the merge job requires current approval and every real required CI', async () => {
+  for (const mutateReviews of [reviews => { reviews[0].state = 'DISMISSED'; }, reviews => { reviews[0].commit_id = 'd'.repeat(40); },
+    reviews => { reviews[0].user.login = 'attacker[bot]'; }]) assert.deepEqual(await exerciseMerge({ mutateReviews }), []);
+  for (const mutateChecks of [checks => { checks.pop(); }, checks => { checks[0].app.id = 999; },
+    checks => { checks[0].conclusion = 'failure'; }, checks => { checks.push({ ...checks[0], id: 100, conclusion: 'failure' }); }]) {
+    assert.deepEqual(await exerciseMerge({ mutateChecks }), []);
+  }
+  assert.deepEqual(await exerciseMerge({ statuses: [{ state: 'pending', context: 'renovate/stability-days' }] }), []);
 });

@@ -13,6 +13,9 @@ concurrency:
 
 jobs:
   approve:
+    outputs:
+      pull_number: ${{ steps.approve.outputs.pull_number }}
+      head_sha: ${{ steps.approve.outputs.head_sha }}
     if: >-
       vars.RENOVATE_ENABLED == 'true' &&
       github.event.workflow_run.conclusion == 'success' &&
@@ -30,9 +33,48 @@ jobs:
           ref: ${{ github.workflow_sha }}
           persist-credentials: false
       - name: Approve verified dependency updates
+        id: approve
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           RENOVATE_BOT_LOGIN: ${{ vars.RENOVATE_BOT_LOGIN }}
         with:
           script: |
             await require('./scripts/renovate-auto-approve.cjs')({ github, context, core });
+
+  merge:
+    needs: approve
+    if: needs.approve.outputs.pull_number != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: renovate
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Create repository-scoped merge token
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.RENOVATE_APP_ID }}
+          private-key: ${{ secrets.RENOVATE_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+          permission-checks: read
+          permission-statuses: read
+      - name: Merge the verified and approved commit
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          APPROVED_PR_NUMBER: ${{ needs.approve.outputs.pull_number }}
+          APPROVED_PR_SHA: ${{ needs.approve.outputs.head_sha }}
+          RENOVATE_BOT_LOGIN: ${{ vars.RENOVATE_BOT_LOGIN }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+          script: |
+            await require('./scripts/renovate-merge.cjs')({ github, context, core });
