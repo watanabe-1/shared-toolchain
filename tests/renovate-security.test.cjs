@@ -114,7 +114,7 @@ test('preflight reads repository protections with the documented GitHub API and 
         return { data: { default_workflow_permissions: 'read', can_approve_pull_request_reviews: true } };
       },
     },
-  } };
+  }, async request(route) { assert.equal(route, 'GET /repos/{owner}/{repo}/rules/branches/{branch}'); return { data: [] }; } };
   try {
     await preflight({ github, context: { repo: { owner: 'example', repo: 'shared-toolchain' } } });
     process.env.APP_SLUG = 'another-app';
@@ -128,6 +128,38 @@ test('preflight reads repository protections with the documented GitHub API and 
     if (previousLogin === undefined) delete process.env.RENOVATE_BOT_LOGIN; else process.env.RENOVATE_BOT_LOGIN = previousLogin;
     if (previousSlug === undefined) delete process.env.APP_SLUG; else process.env.APP_SLUG = previousSlug;
   }
+});
+
+test('single-owner review exception cannot bypass classic CI and direct-push protection', () => {
+  const repo = { default_branch: 'main', allow_auto_merge: true };
+  const permissions = { default_workflow_permissions: 'read', can_approve_pull_request_reviews: true };
+  const protection = protections();
+  protection.required_pull_request_reviews.required_approving_review_count = 0;
+  protection.required_pull_request_reviews.require_last_push_approval = false;
+  const reviewRules = require('../.github/review-ruleset.json');
+  assert.deepEqual(reviewRules.bypass_actors, [{ actor_id: 96782802, actor_type: 'User', bypass_mode: 'pull_request' }]);
+  assert.doesNotThrow(() => validateProtection(repo, protection, permissions, reviewRules.rules));
+  assert.throws(() => validateProtection(repo, protection, permissions, []));
+  const noReview = structuredClone(reviewRules.rules);
+  noReview[0].parameters.required_approving_review_count = 0;
+  assert.throws(() => validateProtection(repo, protection, permissions, noReview));
+  protection.required_status_checks.checks = [];
+  assert.throws(() => validateProtection(repo, protection, permissions, reviewRules.rules));
+  assert.throws(() => validateProtection(repo, { ...protections(), required_pull_request_reviews: null }, permissions, reviewRules.rules));
+});
+
+test('ref writers are the owner and two approved Apps; tag control remains owner-only', () => {
+  const writers = require('../.github/branch-writers-ruleset.json');
+  assert.equal(writers.enforcement, 'active');
+  assert.deepEqual(writers.conditions.ref_name, { include: ['~ALL'], exclude: [] });
+  assert.deepEqual(writers.bypass_actors, [
+    { actor_id: 96782802, actor_type: 'User', bypass_mode: 'always' },
+    { actor_id: 3032436, actor_type: 'Integration', bypass_mode: 'always' },
+    { actor_id: 243519, actor_type: 'Integration', bypass_mode: 'always' },
+  ]);
+  const tags = require('../.github/tag-ruleset.json');
+  assert.deepEqual(tags.bypass_actors, [{ actor_id: 96782802, actor_type: 'User', bypass_mode: 'always' }]);
+  assert.equal(tags.target, 'tag');
 });
 
 async function exercise({ files, changedPr, after = 'v2.66.2\n' } = {}) {

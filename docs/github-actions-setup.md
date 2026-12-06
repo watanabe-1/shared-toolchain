@@ -8,7 +8,7 @@
 2. Environment `renovate` の資格情報から、このリポジトリだけに有効な短命Appトークンを生成します。
 3. 実行前検査がmainの保護・必須チェック・レビュー条件・Actions権限・Botの一致を確認します。不足時は停止します。
 4. 固定digestのRenovateコンテナが `.github/renovate.json` を読み、更新PRを作ります。APIコミットによりGitHub署名を利用します。
-5. Toolchain CIがチェックサムを再生成し、autofix.ci Appが差分を同じPRへ反映します。更新コミットでCIを再実行します。
+5. 専用 `autofix.ci` workflowがチェックサムを再生成し、autofix.ci Appが差分を同じPRへ反映します。Toolchain CIは整合性を検査し、更新コミットで再実行します。autofix.ciのセキュリティ要件により、修正workflowの名前は `autofix.ci` に固定します。
 6. 全Toolchain CIが成功した最新headについて、既定ブランチの承認処理が変更内容を検証します。ツール・registry・aqua本体のpatch/minorだけを自動承認します。
 7. Renovateが設定したGitHubのauto-mergeが、必須チェック・承認・最新ブランチなどの条件を満たしたPRをマージします。majorや実行基盤の更新は人が承認・マージします。
 
@@ -50,16 +50,18 @@ autofix.ci AppをこのPublicリポジトリで有効にしてください。チ
 
 mainにclassic branch protectionを設定します。API適用用の完全なテンプレートは [.github/branch-protection.json](../.github/branch-protection.json) です。**PUTは既存ルールを置き換えるため、既存設定がある場合は先に取得・比較してから適用します。**
 
+先に [レビューRuleset](../.github/review-ruleset.json) を有効にし、その後にclassic保護を反映してください。classic側の承認数0は所有者1人での運用を可能にするためのもので、レビューRulesetと必ず併用します。[ブランチ書き込み制限](../.github/branch-writers-ruleset.json) と [タグ制限](../.github/tag-ruleset.json) も適用します。
+
 - `Checksum consistency`、`Install (ubuntu-latest)`、`Install (macos-latest)`、`Install (windows-latest)`、`Automation safety` を必須チェックにする。
 - すべての必須チェックの発行元をGitHub Actions（App ID `15368`）へ固定する。
-- PR承認1件以上、古い承認の取り消し、最後のpush者以外からの承認を要求する。
+- mainへの承認要件は [review-ruleset.json](../.github/review-ruleset.json) に分離し、承認1件以上、古い承認の取り消し、最後のpush者以外からの承認を要求する。所有者本人だけにPR経由のレビュー例外を付与する。
 - ブランチの最新化と会話の解決を必須にする。
 - 管理者にも適用し、レビューbypass、force push、ブランチ削除を許可しない。
 - linear historyを必須にし、squash mergeを有効にする。
 
 ActionsのWorkflow permissionsは既定read-onlyとし、`Allow GitHub Actions to create and approve pull requests` を許可します。write権限は承認workflowの `pull-requests: write` に限定しています。Organization側で禁止されている場合は、Organization管理者の設定が必要です。
 
-リポジトリのAllow auto-mergeを有効にします。AppはPR作成主体なので、自分のPRを自分で承認させず、`github-actions[bot]` が検証後に承認します。2件以上の承認やCODEOWNERSを追加で要求した場合は、人の承認も必要になります。保護ルールのbypassで回避しないでください。
+リポジトリのAllow auto-mergeを有効にします。AppはPR作成主体なので、自分のPRを自分で承認させず、`github-actions[bot]` が検証後に承認します。AppにレビューやCIのbypassを付与しません。所有者のPRはレビュー専用Rulesetだけを免除し、classic保護の必須CIとPR経由は維持します。詳細は [アクセス制御](access-control.md) を参照してください。
 
 保護ルールのテンプレートには署名必須を含めていません。RenovateのAPIコミットは署名を利用しますが、署名必須を追加する場合は、autofix.ciの修正コミットを含め全経路の署名をGitHub上で確認してから設定してください。
 
@@ -80,7 +82,7 @@ ActionsのWorkflow permissionsは既定read-onlyとし、`Allow GitHub Actions t
 
 `workflow_run` は権限が強いイベントのため、zizmorにはその箇所だけ理由付きで例外を指定しています。承認側は既定ブランチの確定したコミットだけをcheckoutし、PR由来のartifact・スクリプトを実行せず、対象PRのファイルをGitHub APIでデータとして確認します。
 
-初回の [Toolchain CI](https://github.com/watanabe-1/shared-toolchain/actions/runs/47674605731) は全5ジョブが成功し、Linux/macOS/Windowsでのインストールと、オンラインのworkflow静的検査を確認しました。実際のAppトークン発行・PR・自動承認・マージはGitHub App接続と有効化後に確認が必要です。現在の実行前検査はclassic branch protectionを対象にしており、Rulesetだけの構成は未対応です。
+初回の [Toolchain CI](https://github.com/watanabe-1/shared-toolchain/actions/runs/47674605731) は全5ジョブが成功し、Linux/macOS/Windowsでのインストールと、オンラインのworkflow静的検査を確認しました。実行前検査はclassic保護とレビューRulesetの組み合わせに対応しています。RulesetだけでCIも保護する構成は未対応です。
 
 ## 公式資料
 

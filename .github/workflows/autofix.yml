@@ -1,0 +1,50 @@
+name: autofix.ci
+
+on:
+  pull_request:
+    paths:
+      - aqua.yaml
+      - aqua-checksums.json
+      - .aqua-version
+      - .github/workflows/autofix.yml
+
+permissions: {}
+
+concurrency:
+  group: autofix-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checksums:
+    name: Fix aqua checksums
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read aqua version
+        id: aqua
+        run: echo "version=$(cat .aqua-version)" >> "$GITHUB_OUTPUT"
+      - uses: aquaproj/aqua-installer@11dd79b4e498d471a9385aa9fb7f62bb5f52a73c # v4.0.4
+        with:
+          aqua_version: ${{ steps.aqua.outputs.version }}
+          enable_aqua_install: "false"
+      - name: Regenerate checksums
+        env:
+          AQUA_GITHUB_TOKEN: ${{ github.token }}
+        run: aqua update-checksum -c aqua.yaml --prune
+      - name: Limit submitted changes to the checksum file
+        shell: bash
+        run: |
+          while IFS= read -r path; do
+            if [ "$path" != 'aqua-checksums.json' ]; then
+              echo "Unexpected changed file: $path" >&2
+              exit 1
+            fi
+          done < <(git diff --name-only)
+      - uses: autofix-ci/action@c5b2d67aa2274e7b5a18224e8171550871fc7e4a # v1.3.4
+        with:
+          fail-fast: false
