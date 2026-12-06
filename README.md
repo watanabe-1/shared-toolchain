@@ -1,5 +1,7 @@
 # shared-toolchain
 
+Publicリポジトリ: https://github.com/watanabe-1/shared-toolchain
+
 複数のPrivate/Publicリポジトリで、開発ツールとバージョンをGit Submodule経由で共有します。ツールの定義・registry・チェックサム・aqua本体のバージョンを、このPublicリポジトリで管理します。利用側への同期処理やPrivateリポジトリ用の認証情報は不要です。
 
 ## 構成と初期バージョン
@@ -34,10 +36,10 @@ shared-toolchain/             # 利用側では toolchain/ に配置
 
 ## Git Submoduleとして利用する
 
-以下の `OWNER` は実際のPublicリポジトリ所有者に置き換えます。利用側のルートで実行します。このリポジトリを公開して最初のコミットをpushしてから追加してください。
+利用側のルートで実行します。公開済みのこのリポジトリを `toolchain/` に取り込みます。
 
 ```sh
-git submodule add -b main https://github.com/OWNER/shared-toolchain.git toolchain
+git submodule add -b main https://github.com/watanabe-1/shared-toolchain.git toolchain
 git add .gitmodules toolchain
 git commit -m "chore: add shared toolchain submodule"
 ```

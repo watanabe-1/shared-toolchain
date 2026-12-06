@@ -96,3 +96,12 @@
 - Renovate公式処理でpreset展開・コンテナdigestの抽出も確認しました。packageRulesの適用結果を確認し、ツールminor/aqua patchは自動マージ有効、major・Action minor・コンテナminor・preset minorは自動マージ無効となることを検証しました。
 - actionlint `1.7.12`、ghalint `1.6.0`、zizmor `1.33.1 --offline` を実行しました。`workflow_run` の危険性警告のみ、信頼したコードだけの実行と変更検査を理由に行単位で例外を付けています。
 - 自動更新・承認は `RENOVATE_ENABLED=true` が設定されるまで無効です。GitHubのApp資格情報・Environment・保護設定は未適用です。実際のPR作成・承認・マージはGitHubでの有効化後に検証が必要です。
+
+## Publicリポジトリの作成とGitHub上での初回検証（2026-12-07）
+
+- ユーザーの承認を受けて [watanabe-1/shared-toolchain](https://github.com/watanabe-1/shared-toolchain) をPublicとして新規作成し、originを設定してmainへ署名済みコミットをpushしました。
+- [初回Toolchain CI](https://github.com/watanabe-1/shared-toolchain/actions/runs/47674605731) は全5ジョブ成功です。チェックサム整合性、Linux/macOS/Windowsでの9ツールのインストールとバージョン表示、Automation safetyのテスト、Linux上のactionlint/ghalint/zizmor通常モードを確認しました。これにより初期記録にあるLinux/macOSとzizmorオンライン検査の未検証範囲は解消しました。
+- リポジトリのAllow auto-merge、squash merge、マージ済みブランチの削除、Actionsの既定read-only権限とPR承認許可を設定しました。
+- Environment `renovate` を作成し、deployment branch policyをmainだけに限定しました。`RENOVATE_ENABLED=false` と参考元の `RENOVATE_BOT_LOGIN` を設定しました。
+- 現在のGitHub CLIのOAuth認証では、GitHub Appのインストール一覧を管理するAPIは403となります。保存済みSecretsの値も取得できないため、App接続とEnvironment secretsの登録はユーザーにGitHub画面での操作を依頼しています。秘密鍵はチャットやリポジトリに要求していません。
+- App接続前のため、自動更新の有効化、Appトークン発行、実際の更新PR・チェックサム修正コミット・自動承認・マージは引き続き未検証です。

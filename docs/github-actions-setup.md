@@ -1,6 +1,6 @@
 # GitHub Actionsによる更新・承認・マージのセットアップ
 
-この文書は適用前にレビューする設定手順です。GitHub上の設定はまだ変更していません。対象PublicリポジトリのURLと承認を確認してから適用します。以下の `OWNER/shared-toolchain` は実際の対象に置き換えてください。
+対象Publicリポジトリは [watanabe-1/shared-toolchain](https://github.com/watanabe-1/shared-toolchain) です。2026-12-07に承認を受けて新規作成し、署名済みの初期コミットをmainへpushしました。以下は設定手順と運用時の確認項目です。GitHub Appの接続・Environment secretsは管理者による登録が必要です。
 
 ## 動作の流れ
 
@@ -80,7 +80,7 @@ ActionsのWorkflow permissionsは既定read-onlyとし、`Allow GitHub Actions t
 
 `workflow_run` は権限が強いイベントのため、zizmorにはその箇所だけ理由付きで例外を指定しています。承認側は既定ブランチの確定したコミットだけをcheckoutし、PR由来のartifact・スクリプトを実行せず、対象PRのファイルをGitHub APIでデータとして確認します。
 
-実際のAppトークン発行・PR・自動承認・マージはGitHub上での有効化後に確認が必要です。現在の実行前検査はclassic branch protectionを対象にしており、Rulesetだけの構成は未対応です。
+初回の [Toolchain CI](https://github.com/watanabe-1/shared-toolchain/actions/runs/47674605731) は全5ジョブが成功し、Linux/macOS/Windowsでのインストールと、オンラインのworkflow静的検査を確認しました。実際のAppトークン発行・PR・自動承認・マージはGitHub App接続と有効化後に確認が必要です。現在の実行前検査はclassic branch protectionを対象にしており、Rulesetだけの構成は未対応です。
 
 ## 公式資料
 
