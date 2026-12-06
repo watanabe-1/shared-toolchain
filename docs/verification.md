@@ -1,0 +1,83 @@
+# 調査・検証記録
+
+実施日: 2026-12-07（Asia/Tokyo）。対象はこのリポジトリの初期構築です。
+
+## 参考リポジトリ
+
+`C:\projects\ts\rpc4next` を読み取り、HEAD `3fe0998982c7b3ca441e79e89daab10f42ff9348` を確認しました。参考・利用側リポジトリは変更していません。
+
+| 調査対象 | 確認内容と採用方針 |
+| --- | --- |
+| `aqua/aqua.yaml` | 9ツールとregistryを完全固定。`checksum.enabled` / `require_checksum` はtrue、`supported_envs` はall。内容を変更せずルートへ配置 |
+| `aqua/aqua-checksums.json` | 53個のSHA-256。全対応環境とregistryのチェックサムをGit管理。そのまま採用し、固定aquaで再生成して一致を確認 |
+| `aqua/aqua-policy.yaml` | standard registry `>= 3.0.0` とその全パッケージを許可。内容を変更せず採用 |
+| `.github/renovate.json` | `github>watanabe-1/github-actions-common//renovate/default.json#v1` を継承。`rebaseWhen: behind-base-branch` を採用。GitHub CLI拡張用custom managerは対象がないため除外 |
+| 共通presetの `renovate/default.json`（`v1`） | aqua公式preset `2.13.0`、`group:allNonMajor`、7日待機、patch/minor自動マージ、major手動、platformAutomerge、5 PR/時。方針をローカル設定へ明示し、公式presetを直接継承 |
+| 共通 `actions/setup-toolchain/action.yml`（`v1.2.12`） | aqua-installer `v4.0.4`、aqua `v2.66.1`。aquaセットアップはオプションで既定false。Node/Bunは `aqua/aqua.yaml` を解析して各setup Actionで導入する経路もある。aqua本体の固定値を `.aqua-version` へ集約 |
+| `.github/workflows/autofix.yml` と委譲先（`v1.2.12`） | aquaを有効にして `aqua upc -prune` を実行し、autofix.ciでチェックサム等をPRへ反映。チェックサムの経路のみ共通リポジトリへ採用 |
+| `.github/workflows/renovate.yml` | GitHub App認証でself-hosted Renovateを毎日・push等で実行。Appのsecretやenvironmentに依存する実行基盤は移植せず、Renovate GitHub Appを前提に説明 |
+| `.github/workflows/actions.lock` | setup-toolchainの推移的依存を含めActionをlock。今回は直接使用する全Actionをworkflow内の完全な40桁SHAで固定 |
+| その他 | Bunプロジェクトのbuild/test/publish、CLI拡張、actions.lock生成、自動承認・Private同期は含めない |
+
+委譲先は公開GitHubのファイルを実際に取得して調査しました。aqua本体の `v2.66.1` は委譲先の設定に由来します。ローカルPATHには別途WinGet版aqua `2.56.7` がありましたが、最終インストール検証には採用バージョンを専用キャッシュへ導入して使用しました。
+
+## 作成ファイル
+
+- `aqua.yaml` / `aqua-checksums.json` / `aqua-policy.yaml`: 共通ツール設定。参考から内容を維持して配置。
+- `.aqua-version`: aqua本体の固定値。Renovate custom regex managerで更新。
+- `scripts/install-aqua.sh`: 固定コミットの公式installerに `.aqua-version` を渡す。
+- `scripts/install-aqua.ps1`: Windowsの固定リリースを公開SHA-256と照合して配置。
+- `.github/renovate.json`: Public側の更新対象と更新方針。
+- `.github/workflows/toolchain.yml`: チェックサムの整合性・PR修正、3 OSのインストール、workflow静的検査。
+- `.gitignore` / `.gitattributes`: 検証キャッシュの除外、シェル等の改行指定。
+- `README.md`: セットアップ、Submodule、Public側・利用側Renovate、公開後の設定。
+- `docs/verification.md`: 本記録。
+
+実行用依存をpackage.json等へ追加していません。検証用に取得したRenovate・Ajvとツール本体、一時Gitリポジトリは、Git管理対象外の `.cache/` にあります。
+
+## 検証結果
+
+| 検証 | 結果 |
+| --- | --- |
+| aqua設定とポリシーの構文・仕様 | YAMLの重複キー検査、およびaqua `v2.66.1` に同梱された公式JSON SchemaをAjv 8で検証して成功 |
+| チェックサムJSON | 53件のIDの一意性、SHA-256の形式、aquaでの読み込み成功 |
+| 初期設定の維持 | 3つのaquaファイルすべて、参考ファイルとSHA-256一致 |
+| チェックサム再生成 | `aqua update-checksum -c aqua.yaml --prune` 成功。再生成後も参考と完全一致 |
+| PowerShellセットアップ | `.cache/aqua` に固定aqua `2.66.1` を取得・SHA-256検証・起動成功 |
+| Bashセットアップ | Git Bashで `bash -n scripts/install-aqua.sh` と実インストール成功。公式installerによるSLSA検証も成功し、aqua `2.66.1` を確認 |
+| ツールのインストール | Windows amd64で `aqua install -c aqua.yaml` 成功。attestation等の検証を無効化せず実行 |
+| ツールのバージョン | 下表の9ツールすべて、`aqua exec -c aqua.yaml -- <tool> --version` で固定値と一致 |
+| Renovate設定 | 公式 `renovate-config-validator` `44.264.1` で `--strict --no-global .github/renovate.json` 成功 |
+| Renovate preset解決 | 公式 `resolveConfigPresets` で外部presetを取得・展開し、展開した設定もstrict検証成功 |
+| 更新対象の抽出 | Renovate公式custom regex managerで、9ツール・registry・`.aqua-version` をすべて抽出。Bun/Codex用のprefix処理も確認 |
+| README内の利用側Renovate例 | JSONを抽出し、公式validatorの `--strict --no-global` で成功 |
+| Git Submodule | 一時source/consumerを作成。`submodule add -b main`、gitlinkの160000モード、`clone --recurse-submodules`、`submodule update --init --recursive` の成功を確認 |
+| Submodule経由のツール利用 | 一時cloneのルートで `aqua policy allow toolchain/aqua-policy.yaml`、`aqua install -c toolchain/aqua.yaml`、`aqua exec -c toolchain/aqua.yaml -- node --version` 成功 |
+| AQUA_GLOBAL_CONFIG | 一時cloneで絶対パスを指定し、aqua proxy経由の `bun --version` が `1.4.5` を返すことを確認 |
+| Submodule依存の抽出 | 一時リポジトリのURLをHTTPS形式の例に変更し、Renovate公式git-submodules managerが `toolchain`・追跡先main・40桁の参照コミットを抽出することを確認。外部への問い合わせ・PR作成なし |
+| GitHub Actionsの構文と静的検査 | actionlint `1.7.12`、ghalint `1.6.0`、zizmor `1.33.1 --offline` が成功。全usesをコミットSHA固定 |
+
+| コマンド | 確認したバージョン |
+| --- | --- |
+| `node --version` | `v26.13.1` |
+| `bun --version` | `1.4.5` |
+| `gh --version` | `2.106.0` |
+| `codex --version` | `0.172.0` |
+| `actionlint --version` | `1.7.12` |
+| `reviewdog --version` | `0.21.3` |
+| `ghalint --version` | `1.6.0` |
+| `zizmor --version` | `1.33.1` |
+| `pinact --version` | `5.0.2` |
+
+## 検証範囲の制限・公開後の作業
+
+- WindowsのRenovateではnative RE2が利用できず、公式validatorがJavaScript RegExpへフォールバックする警告を出しました。設定検証は成功していますが、native RE2による実行は未検証です。独自正規表現は後方参照・lookaroundを使っていません。
+- zizmorはoffline実行のため、オンラインのAction監査等は未検証です。公開後のCIは通常モードで実行します。
+- Linux/macOS、Windows ARM64での実インストールはローカルでは未検証です。CIにはubuntu-latest / macos-latest / windows-latestのジョブを用意しましたが、GitHub上では未実行です。
+- BashセットアップはWindows Git Bash上で検証しました。Linux/macOSでのセットアップスクリプト実行は未検証です。
+- GitHub上のRenovate onboarding、更新PR作成、autofix.ciによる修正コミット、必須チェック後の自動マージ、利用側のSubmodule更新PRは未検証です。Renovateのリリース検索・更新PR作成までをdry-runしたものではありません。
+- 現リポジトリにはremoteが設定されていません。実際のPublic URLでのSubmodule追加は公開・初回push後に確認してください。
+- Public側でRenovate App・autofix.ci App、Actions、必須チェック、Allow auto-merge、必要なレビュー条件を設定してください。利用側でもRenovate App等の実行環境が必要です。
+- 利用側には変更していません。READMEの設定例を利用側で適用する必要があります。Public側のmajor/minor区分は利用側のコミット更新には伝わらないため、利用側の例では自動マージを無効にしています。
+- `scripts/install-aqua.sh` の公式installer SHAは意図的に固定しています。CIのaqua-installer Actionを更新したときは、このSHAの更新要否も確認してください。
+- 外部へのpush、GitHub上の設定変更、Privateへの認証情報の取得は行っていません。

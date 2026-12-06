@@ -1,0 +1,43 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>aquaproj/aqua-renovate-config#2.13.0",
+    "group:allNonMajor",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "enabledManagers": ["custom.regex", "github-actions"],
+  "minimumReleaseAge": "7 days",
+  "rebaseWhen": "behind-base-branch",
+  "platformAutomerge": true,
+  "prHourlyLimit": 5,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Single source of truth for the aqua CLI used locally and in CI.",
+      "managerFilePatterns": ["/^\\.aqua-version$/"],
+      "matchStrings": ["^(?<currentValue>v\\d+\\.\\d+\\.\\d+)\\s*$"],
+      "depNameTemplate": "aquaproj/aqua",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Automerge patch/minor PRs only after required checks pass.",
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true,
+      "automergeType": "pr",
+      "labels": ["renovate-automerge"]
+    },
+    {
+      "description": "Major updates require human review.",
+      "matchUpdateTypes": ["major"],
+      "automerge": false
+    },
+    {
+      "description": "Keep Action pin/digest changes subject to human review.",
+      "matchUpdateTypes": ["pin", "pinDigest", "digest"],
+      "automerge": false
+    }
+  ]
+}
