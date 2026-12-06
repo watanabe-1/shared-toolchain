@@ -154,7 +154,7 @@ test('ref writers are the owner and two approved Apps; tag control remains owner
   assert.deepEqual(writers.conditions.ref_name, { include: ['~ALL'], exclude: [] });
   assert.deepEqual(writers.bypass_actors, [
     { actor_id: 96782802, actor_type: 'User', bypass_mode: 'always' },
-    { actor_id: 3032436, actor_type: 'Integration', bypass_mode: 'always' },
+    { actor_id: 3032436, actor_type: 'Integration', bypass_mode: 'exempt' },
     { actor_id: 243519, actor_type: 'Integration', bypass_mode: 'always' },
   ]);
   const tags = require('../.github/tag-ruleset.json');

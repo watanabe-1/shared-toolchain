@@ -29,6 +29,8 @@ Publicなので閲覧・clone・fork・PRの提案はできます。それによ
 
 この例外で必須CI、PR経由、force push禁止を回避することはできません。Renovateとautofix.ciにはレビュー例外を付与していません。ツール・registry・aqua本体に加え、Actions・Renovate実行コンテナ・公式aqua presetのpatch/minorも、別主体のGitHub Actionsによる安全性検査と承認を経て自動マージできます。Action SHAとコンテナdigestは公式のバージョンとの一致を検証します。major、バージョンを変えないdigest変更、workflowの実行内容・権限・取得元の変更は所有者が確認します。
 
+書き込み主体を限定するRuleset内では、Renovateだけを `exempt` として登録します。`always` のbypass扱いでは、CI・承認を満たしていてもGitHubの非同期auto-mergeが書き込み制限で止まるためです。これは既に許可したAppの評価方式だけの調整で、許可するUser/Appは増やしません。レビューRulesetとclassic保護にはこの例外を付けず、CIと承認は引き続き強制します。
+
 通常の変更はmainから作業ブランチを作り、署名付きコミットをpushしてPRを作成し、全CI成功後に所有者がsquash mergeします。mainへ直接pushしません。
 
 ## セキュリティ機能

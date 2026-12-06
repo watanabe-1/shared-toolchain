@@ -126,3 +126,5 @@
 - ユーザーの指定により、参考元と同じpatch/minor自動化をActions・Renovate実行コンテナ・公式aqua presetにも適用しました。Renovateの更新ポリシーと自動承認スクリプトの両方を変更しています。
 - 自動承認はバージョン置換だけに限定し、Action SHAは元と更新先の公式タグのコミット、コンテナdigestは元と更新先のGHCR manifestで検証します。設定・権限・取得元・実行コマンドの変更、major、ダウングレード、digestだけの変更は拒否します。
 - 14件の安全性テストで、Action/preset/コンテナのpatch/minor受け入れ、不正なSHA/digest・取得元差し替え・権限変更の拒否、承認コミットの固定を確認しました。
+- [設定PR #6](https://github.com/watanabe-1/shared-toolchain/pull/6) を全必須CI成功後に反映し、PR #3でRenovateによる最新化・ラベル付与・Bot自身のauto-merge予約・GitHub Actionsの最新コミットへの承認まで実地確認しました。
+- CI・承認・リリース待機条件を満たしても書き込み主体Rulesetにより非同期auto-mergeが止まったため、そのRuleset内の既存Renovate Appだけを `always` から `exempt` に変更しました。許可主体、独立レビュー、classic CI保護は維持しています。[GitHub公式APIのbypass_mode仕様](https://docs.github.com/en/rest/repos/rules#create-a-repository-ruleset) を使用します。
