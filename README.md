@@ -153,6 +153,8 @@ Dependency Dashboard は更新状況を表示するためのIssueです。`depen
 
 Windows CIでは、`unzip` を含まないrunnerにも対応する `aqua-installer` を使用します。必須CIの失敗・キャンセル時はマージを停止します。原因を修正するか該当CIを再実行して、全必須CIが成功すると自動承認へ進みます。
 
+macOSの必須チェック `Install (macos-latest)` は、ARM runnerの割り当て不足によるキャンセルを避けるため、`macos-26-intel` 上で実行します。チェック名はブランチ保護との互換性のため維持しています。macOSでのインストール実行検証はIntel版が対象です。
+
 ### 自動承認と権限の境界
 
 `renovate-auto-approve.yml` は `Toolchain` の成功後に、既定ブランチ上の承認スクリプトを実行します。PR内のスクリプト・artifactは読み込みません。設定したBotの同一リポジトリPR、`renovate/` ブランチ、`renovate-automerge` ラベル、最新headとCIの一致を確認します。aqua設定に加え、workflow内の既存ActionとRenovate実行コンテナ、`.github/renovate.json` の公式aqua presetのpatch/minor更新を許可します。ActionのSHAは公式タグのコミット、コンテナのdigestはGHCR上のバージョンと照合します。パッケージ追加・削除・取得元変更・権限や実行コマンドの変更・major更新・ダウングレード・digestだけの変更は自動承認しません。承認をCI成功コミットに紐付け、承認直前にもPRを再確認します。
