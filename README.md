@@ -149,6 +149,12 @@ git diff -- aqua.yaml aqua-checksums.json
 
 チェックサムを手書きしたり、検証を無効化したりしないでください。registry更新だけでもチェックサム再生成が必要です。aquaポリシーはstandard registry `>= 3.0.0` とその全パッケージを許可する、参考と同じ信頼範囲です。チェックサムとバージョンの差分をレビューしてください。
 
+Dependency Dashboard は更新状況を表示するためのIssueです。`dependencyDashboardApproval: false` のため、通常の更新にチェック操作は不要です。7日間のリリース待機後、定期実行が更新PRを作成・更新します。チェックサムを更新する `autofix.ci` のコミット作者だけを `gitIgnoredAuthors` に登録し、自動修正が「手動編集」と判定されてRenovateのrebase・更新が停止することを防ぎます。人による追加コミットは引き続き手動編集として扱います。
+
+Windows CIでは、`unzip` を含まないrunnerにも対応する `aqua-installer` を使用します。必須CIの失敗・キャンセル時はマージを停止します。原因を修正するか該当CIを再実行して、全必須CIが成功すると自動承認へ進みます。
+
+macOSの必須チェック `Install (macos-latest)` は、ARM runnerの割り当て不足によるキャンセルを避けるため、`macos-26-intel` 上で実行します。チェック名はブランチ保護との互換性のため維持しています。macOSでのインストール実行検証はIntel版が対象です。
+
 ### 自動承認と権限の境界
 
 `renovate-auto-approve.yml` は `Toolchain` の成功後に、既定ブランチ上の承認スクリプトを実行します。PR内のスクリプト・artifactは読み込みません。設定したBotの同一リポジトリPR、`renovate/` ブランチ、`renovate-automerge` ラベル、最新headとCIの一致を確認します。aqua設定に加え、workflow内の既存ActionとRenovate実行コンテナ、`.github/renovate.json` の公式aqua presetのpatch/minor更新を許可します。ActionのSHAは公式タグのコミット、コンテナのdigestはGHCR上のバージョンと照合します。パッケージ追加・削除・取得元変更・権限や実行コマンドの変更・major更新・ダウングレード・digestだけの変更は自動承認しません。承認をCI成功コミットに紐付け、承認直前にもPRを再確認します。
