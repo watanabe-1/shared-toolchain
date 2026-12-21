@@ -12,7 +12,7 @@ checksum:
     - all
 registries:
   - type: standard
-    ref: v4.603.0 # renovate: depName=aquaproj/aqua-registry
+    ref: v4.604.1 # renovate: depName=aquaproj/aqua-registry
 
 packages:
   - name: nodejs/node@v26.15.0
