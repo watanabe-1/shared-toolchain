@@ -31,28 +31,28 @@
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/openai/codex/rust-v0.178.0/codex-package-aarch64-apple-darwin.tar.gz",
-      "checksum": "A039520624EE9051173C11D88C46A3623D8820E17315176586573B2D3B651F8A",
+      "id": "github_release/github.com/openai/codex/rust-v0.179.0/codex-package-aarch64-apple-darwin.tar.gz",
+      "checksum": "F5DDAF7D46079C0129C96A7F338AAA45720DC01FF0C27354C211E7BEEECC9333",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/openai/codex/rust-v0.178.0/codex-package-aarch64-unknown-linux-musl.tar.gz",
-      "checksum": "BFF839B7A3E92E73B3258F3EDF5C518CE2C14D25541430F1E74F8BBB2FCAEB5C",
+      "id": "github_release/github.com/openai/codex/rust-v0.179.0/codex-package-aarch64-unknown-linux-musl.tar.gz",
+      "checksum": "2E03124A73BD05E332FCA1D82BECCDCDC05890EC3629FBA919AA4044BEC7D179",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/openai/codex/rust-v0.178.0/codex-package-x86_64-apple-darwin.tar.gz",
-      "checksum": "6350E06B4D66E6A93BD88EB47DB88A8F2081A325A67D3A76763513C8431D1870",
+      "id": "github_release/github.com/openai/codex/rust-v0.179.0/codex-package-x86_64-apple-darwin.tar.gz",
+      "checksum": "5010D99FF76640592280EF1A9AF4B784EA7DD035BADDCA03894BC32892C03F61",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/openai/codex/rust-v0.178.0/codex-package-x86_64-pc-windows-msvc.tar.gz",
-      "checksum": "B46485BDA8F31D2368E59F6AFAB21DACC0497B2324C72C64ED36E3CBC017BA64",
+      "id": "github_release/github.com/openai/codex/rust-v0.179.0/codex-package-x86_64-pc-windows-msvc.tar.gz",
+      "checksum": "8DE841B1C6A3615A95F573EA20825D8B1F7F3C545A8DC6EBC5C1E0FCB0C1CF16",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/openai/codex/rust-v0.178.0/codex-package-x86_64-unknown-linux-musl.tar.gz",
-      "checksum": "493626D618BA486C9322D273F475D28AB55D45301C4827F148B702A39377A84D",
+      "id": "github_release/github.com/openai/codex/rust-v0.179.0/codex-package-x86_64-unknown-linux-musl.tar.gz",
+      "checksum": "415BDD1152999B6D54C36986FB8F0B6FCF0ED6DFD1FDEAB6F3137273CF1EB3CF",
       "algorithm": "sha256"
     },
     {
@@ -226,43 +226,43 @@
       "algorithm": "sha256"
     },
     {
-      "id": "http/nodejs.org/dist/v26.15.0/node-v26.15.0-darwin-arm64.tar.gz",
-      "checksum": "6DE622DE10AD1BD66A25D6D5D9CEF09AAFC9B9985A79E83DFA0D52F0C93BE406",
+      "id": "http/nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz",
+      "checksum": "61736B6519ADCC3142ABA5A7CFFE0763CD750F96B58A27EA4C95F109D9FE6515",
       "algorithm": "sha256"
     },
     {
-      "id": "http/nodejs.org/dist/v26.15.0/node-v26.15.0-darwin-x64.tar.gz",
-      "checksum": "4CB7BB2D4757F21159359588D340A77DF31C6055AF4948E0891DE910474F7F06",
+      "id": "http/nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-x64.tar.gz",
+      "checksum": "E03BAED9EBDF74D98987BFF133984D3546458ACE517FE6669C6E995FF0C61A32",
       "algorithm": "sha256"
     },
     {
-      "id": "http/nodejs.org/dist/v26.15.0/node-v26.15.0-linux-arm64.tar.gz",
-      "checksum": "7FEE839B2AC4E5F1ED4CF56C2E484B317E9CA8E06B7829FA10BA465A98251E67",
+      "id": "http/nodejs.org/dist/v26.15.1/node-v26.15.1-linux-arm64.tar.gz",
+      "checksum": "445CBE20F8DD106DABD470C81BCB0F7758684DAC81DC2B68DFFCB8AF6DE927B5",
       "algorithm": "sha256"
     },
     {
-      "id": "http/nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.gz",
-      "checksum": "A531F5C08156828506CB0DB029EF0ED4C4411482A2961763BCB1408FF2DBC0C0",
+      "id": "http/nodejs.org/dist/v26.15.1/node-v26.15.1-linux-x64.tar.gz",
+      "checksum": "1866B4E5A0116E006CDFFD40C32980429760613406DF18FA5E8900EFD0A662CD",
       "algorithm": "sha256"
     },
     {
-      "id": "http/nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip",
-      "checksum": "879421A4C4FC4C77A55C8E12AC1E1DADB3C4D4A52292D89D86A853468BA97F53",
+      "id": "http/nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip",
+      "checksum": "D2547F11D5F9B9D227C73AE32CE7C47EA9ACFDF1FE77421268909C5E0C37DE1E",
       "algorithm": "sha256"
     },
     {
-      "id": "http/unofficial-builds.nodejs.org/download/release/v26.15.0/node-v26.15.0-linux-arm64-musl.tar.gz",
-      "checksum": "0627D69272F0F6A5E039AB6181886A58FB61C2A4F01F7988C04393551133008C",
+      "id": "http/unofficial-builds.nodejs.org/download/release/v26.15.1/node-v26.15.1-linux-arm64-musl.tar.gz",
+      "checksum": "27D40F7D5B93EFEDD7AF56FC00EE1E4646FF0A33F6593D627C1C3B1EA6BFD28F",
       "algorithm": "sha256"
     },
     {
-      "id": "http/unofficial-builds.nodejs.org/download/release/v26.15.0/node-v26.15.0-linux-x64-musl.tar.gz",
-      "checksum": "533401EDA25D4F517D668D1F93BC586ECA1E120CA9D68F966518FD4268CFA352",
+      "id": "http/unofficial-builds.nodejs.org/download/release/v26.15.1/node-v26.15.1-linux-x64-musl.tar.gz",
+      "checksum": "EFEE4F064DCA7445B102877948808658147747DB940A8FA0B786C64C543E37A4",
       "algorithm": "sha256"
     },
     {
-      "id": "registries/github_content/github.com/aquaproj/aqua-registry/v4.606.0/registry.yaml",
-      "checksum": "6A9A3586DB7D9363205B983EDEB60EDAEA3643CCCC3E96BABF789CB6EF3D10F4",
+      "id": "registries/github_content/github.com/aquaproj/aqua-registry/v4.607.0/registry.yaml",
+      "checksum": "B8F6F4C568DFA650AC85E0CB543E8428280FAB6373E724784A8DD181A907DF82",
       "algorithm": "sha256"
     }
   ]
