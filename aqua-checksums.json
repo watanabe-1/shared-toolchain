@@ -1,83 +1,83 @@
 {
   "checksums": [
     {
-      "id": "github_release/github.com/cli/cli/v2.107.0/gh_2.107.0_linux_amd64.tar.gz",
-      "checksum": "3FF57EE1D323CF8CCB836F8FA4E59B9490AEC0EBF596478E90F2DDD796BBB270",
+      "id": "github_release/github.com/cli/cli/v2.108.0/gh_2.108.0_linux_amd64.tar.gz",
+      "checksum": "09E70FD99387E52BE0194131AAFBAC111D3404970CCC0A936F77654BBA5F691E",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/cli/cli/v2.107.0/gh_2.107.0_linux_arm64.tar.gz",
-      "checksum": "2AA49071B5CC4665AE6F3AF7D513F874FA9A648DAF0AA4107F0630444FFBCA1F",
+      "id": "github_release/github.com/cli/cli/v2.108.0/gh_2.108.0_linux_arm64.tar.gz",
+      "checksum": "46BB1B078DC84CE817B6A14DC1EEB3E1D7C7E6C16F61A84B73ED8A2F4466DF02",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/cli/cli/v2.107.0/gh_2.107.0_macOS_amd64.zip",
-      "checksum": "FDAEB8BC75E2AF94EF5BEB57723C9D7521E546070479DFFA370F98DE95F006BE",
+      "id": "github_release/github.com/cli/cli/v2.108.0/gh_2.108.0_macOS_amd64.zip",
+      "checksum": "6CBEE34B495083414C5D24539741B1CD0628AC96F8EE1007CA205F1A4A3F50C4",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/cli/cli/v2.107.0/gh_2.107.0_macOS_arm64.zip",
-      "checksum": "91E143FC21DF77EC3130B7E68711F71075DD6AAE330296F25FC8819A2F574FBE",
+      "id": "github_release/github.com/cli/cli/v2.108.0/gh_2.108.0_macOS_arm64.zip",
+      "checksum": "1D64E18A3B08C9C22109179B4C7E71EFEE59851AFDCF36A67F0DBEDBB77DC509",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/cli/cli/v2.107.0/gh_2.107.0_windows_amd64.zip",
-      "checksum": "C3614688F33174151507C695FECDCF6CB66455106A6C6BCD765D6B1EF71C2135",
+      "id": "github_release/github.com/cli/cli/v2.108.0/gh_2.108.0_windows_amd64.zip",
+      "checksum": "FBF16C540C4C167FD0B55DA15E52CD62EE47A36BDB54E3092583699EFF301EF7",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/cli/cli/v2.107.0/gh_2.107.0_windows_arm64.zip",
-      "checksum": "1C5EB26BB083AC483871170DFEEFB535803B69A327BBEBEE9B0BAA0CA83B3A20",
+      "id": "github_release/github.com/cli/cli/v2.108.0/gh_2.108.0_windows_arm64.zip",
+      "checksum": "B5C83AB9C836E89EBBE779902495565903B9EDDF98688C7BF4AF8898693C087E",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/openai/codex/rust-v0.177.4/codex-package-aarch64-apple-darwin.tar.gz",
-      "checksum": "3BDE8796924A26BA7A424ACA76C739634BAD495517D605B712DBF0A1C565C32C",
+      "id": "github_release/github.com/openai/codex/rust-v0.179.0/codex-package-aarch64-apple-darwin.tar.gz",
+      "checksum": "F5DDAF7D46079C0129C96A7F338AAA45720DC01FF0C27354C211E7BEEECC9333",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/openai/codex/rust-v0.177.4/codex-package-aarch64-unknown-linux-musl.tar.gz",
-      "checksum": "708FA553AF00BB0CED3695B4D461517A27274AA95BB0D4431061E71F962C0F94",
+      "id": "github_release/github.com/openai/codex/rust-v0.179.0/codex-package-aarch64-unknown-linux-musl.tar.gz",
+      "checksum": "2E03124A73BD05E332FCA1D82BECCDCDC05890EC3629FBA919AA4044BEC7D179",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/openai/codex/rust-v0.177.4/codex-package-x86_64-apple-darwin.tar.gz",
-      "checksum": "2E2AB7331FF23B58C2CB3A16D9E8B63FFDAFE67F206B81B8F82702B06551F18B",
+      "id": "github_release/github.com/openai/codex/rust-v0.179.0/codex-package-x86_64-apple-darwin.tar.gz",
+      "checksum": "5010D99FF76640592280EF1A9AF4B784EA7DD035BADDCA03894BC32892C03F61",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/openai/codex/rust-v0.177.4/codex-package-x86_64-pc-windows-msvc.tar.gz",
-      "checksum": "16E5D6075F1DF947E1DF994EEF322F18B5FADBA095EA61AD60B70D4553C8526A",
+      "id": "github_release/github.com/openai/codex/rust-v0.179.0/codex-package-x86_64-pc-windows-msvc.tar.gz",
+      "checksum": "8DE841B1C6A3615A95F573EA20825D8B1F7F3C545A8DC6EBC5C1E0FCB0C1CF16",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/openai/codex/rust-v0.177.4/codex-package-x86_64-unknown-linux-musl.tar.gz",
-      "checksum": "5723C51C71532ED4B14F842A1378B1662EC893164613F639AA61A6BDB13248E9",
+      "id": "github_release/github.com/openai/codex/rust-v0.179.0/codex-package-x86_64-unknown-linux-musl.tar.gz",
+      "checksum": "415BDD1152999B6D54C36986FB8F0B6FCF0ED6DFD1FDEAB6F3137273CF1EB3CF",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/oven-sh/bun/bun-v1.4.5/bun-darwin-aarch64.zip",
-      "checksum": "B5D6BC2E13CAF14E57C89661E89EFD073FF16165B41BFE43882616410609CD10",
+      "id": "github_release/github.com/oven-sh/bun/bun-v1.5.0/bun-darwin-aarch64.zip",
+      "checksum": "F194C2C97C18CF3B1E55B5BE86BCC6F31D8FB614E196DA266986DF44027E6E67",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/oven-sh/bun/bun-v1.4.5/bun-darwin-x64.zip",
-      "checksum": "A4972E778CCE4B6A194D7D289F326AA61576D71D80B7A53E9DA2F3739566E5FD",
+      "id": "github_release/github.com/oven-sh/bun/bun-v1.5.0/bun-darwin-x64.zip",
+      "checksum": "02FC11BF84AE4FC0FF8B63E744F4E25599A277109E144F65B0E2F491BC9E29D5",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/oven-sh/bun/bun-v1.4.5/bun-linux-aarch64.zip",
-      "checksum": "18656A3BF0EA5641F5796AE4213B75255579A70A0FDED2F337933785568CDF84",
+      "id": "github_release/github.com/oven-sh/bun/bun-v1.5.0/bun-linux-aarch64.zip",
+      "checksum": "24F0230BCB70747CF48920197A22BA4E057D67636381A3A764B6A77F7062F159",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/oven-sh/bun/bun-v1.4.5/bun-linux-x64.zip",
-      "checksum": "94559B3B528995A49452F9F2404CEC74F2EFD7D06E0A000A8CD214B02C3666EB",
+      "id": "github_release/github.com/oven-sh/bun/bun-v1.5.0/bun-linux-x64.zip",
+      "checksum": "A88270D43012C3DD0BF41F1977AF753851C383B179C889AE1DBA822C43533B8E",
       "algorithm": "sha256"
     },
     {
-      "id": "github_release/github.com/oven-sh/bun/bun-v1.4.5/bun-windows-x64.zip",
-      "checksum": "815AB45EC7F549ABF87E6869584B506EAB088E24225683957B7E150B47D6DE30",
+      "id": "github_release/github.com/oven-sh/bun/bun-v1.5.0/bun-windows-x64.zip",
+      "checksum": "A0D14CDAC6A3B97CB232FA0786FD371F2634241067E3E6B7F0ED73DCB3054511",
       "algorithm": "sha256"
     },
     {
@@ -226,43 +226,43 @@
       "algorithm": "sha256"
     },
     {
-      "id": "http/nodejs.org/dist/v26.15.0/node-v26.15.0-darwin-arm64.tar.gz",
-      "checksum": "6DE622DE10AD1BD66A25D6D5D9CEF09AAFC9B9985A79E83DFA0D52F0C93BE406",
+      "id": "http/nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz",
+      "checksum": "61736B6519ADCC3142ABA5A7CFFE0763CD750F96B58A27EA4C95F109D9FE6515",
       "algorithm": "sha256"
     },
     {
-      "id": "http/nodejs.org/dist/v26.15.0/node-v26.15.0-darwin-x64.tar.gz",
-      "checksum": "4CB7BB2D4757F21159359588D340A77DF31C6055AF4948E0891DE910474F7F06",
+      "id": "http/nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-x64.tar.gz",
+      "checksum": "E03BAED9EBDF74D98987BFF133984D3546458ACE517FE6669C6E995FF0C61A32",
       "algorithm": "sha256"
     },
     {
-      "id": "http/nodejs.org/dist/v26.15.0/node-v26.15.0-linux-arm64.tar.gz",
-      "checksum": "7FEE839B2AC4E5F1ED4CF56C2E484B317E9CA8E06B7829FA10BA465A98251E67",
+      "id": "http/nodejs.org/dist/v26.15.1/node-v26.15.1-linux-arm64.tar.gz",
+      "checksum": "445CBE20F8DD106DABD470C81BCB0F7758684DAC81DC2B68DFFCB8AF6DE927B5",
       "algorithm": "sha256"
     },
     {
-      "id": "http/nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.gz",
-      "checksum": "A531F5C08156828506CB0DB029EF0ED4C4411482A2961763BCB1408FF2DBC0C0",
+      "id": "http/nodejs.org/dist/v26.15.1/node-v26.15.1-linux-x64.tar.gz",
+      "checksum": "1866B4E5A0116E006CDFFD40C32980429760613406DF18FA5E8900EFD0A662CD",
       "algorithm": "sha256"
     },
     {
-      "id": "http/nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip",
-      "checksum": "879421A4C4FC4C77A55C8E12AC1E1DADB3C4D4A52292D89D86A853468BA97F53",
+      "id": "http/nodejs.org/dist/v26.15.1/node-v26.15.1-win-x64.zip",
+      "checksum": "D2547F11D5F9B9D227C73AE32CE7C47EA9ACFDF1FE77421268909C5E0C37DE1E",
       "algorithm": "sha256"
     },
     {
-      "id": "http/unofficial-builds.nodejs.org/download/release/v26.15.0/node-v26.15.0-linux-arm64-musl.tar.gz",
-      "checksum": "0627D69272F0F6A5E039AB6181886A58FB61C2A4F01F7988C04393551133008C",
+      "id": "http/unofficial-builds.nodejs.org/download/release/v26.15.1/node-v26.15.1-linux-arm64-musl.tar.gz",
+      "checksum": "27D40F7D5B93EFEDD7AF56FC00EE1E4646FF0A33F6593D627C1C3B1EA6BFD28F",
       "algorithm": "sha256"
     },
     {
-      "id": "http/unofficial-builds.nodejs.org/download/release/v26.15.0/node-v26.15.0-linux-x64-musl.tar.gz",
-      "checksum": "533401EDA25D4F517D668D1F93BC586ECA1E120CA9D68F966518FD4268CFA352",
+      "id": "http/unofficial-builds.nodejs.org/download/release/v26.15.1/node-v26.15.1-linux-x64-musl.tar.gz",
+      "checksum": "EFEE4F064DCA7445B102877948808658147747DB940A8FA0B786C64C543E37A4",
       "algorithm": "sha256"
     },
     {
-      "id": "registries/github_content/github.com/aquaproj/aqua-registry/v4.605.0/registry.yaml",
-      "checksum": "E92609B67AB7971369C47C049701CC136743C25B9518DDD004D0C62413CD02E4",
+      "id": "registries/github_content/github.com/aquaproj/aqua-registry/v4.609.0/registry.yaml",
+      "checksum": "BCFE2CA3FDD5691AAE04A07F3FE2BE84A55A34332775BE7BFD45F6294975CBB2",
       "algorithm": "sha256"
     }
   ]
